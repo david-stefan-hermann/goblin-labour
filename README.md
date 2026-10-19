@@ -20,9 +20,9 @@ The mod is in early development and playable; there is no release yet, so until 
 
 ## The guide book
 
-Every player gets a **Goblin Labour Guide** the first time they join: a book with a chapter for every item and block,
-with the recipes, in English and German. Right-click opens it; the things' tabs are on the left, the topics' on
-the right. Lost it? Craft a new one from a book and rotten flesh, or take it from the creative tab.
+The **Goblin Labour Guide** is a book with a chapter for every item and block, with the recipes, in English and
+German. Craft it from a book and rotten flesh, or take it from the creative tab. Right-click opens it, E or Escape
+closes it; the things' tabs are on the left, the topics' on the right.
 
 This page follows the book chapter by chapter and adds the details that do not fit on its pages.
 

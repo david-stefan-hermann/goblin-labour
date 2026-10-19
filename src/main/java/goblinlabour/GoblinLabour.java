@@ -250,7 +250,6 @@ public final class GoblinLabour implements ModInitializer {
                 return Component.translatable("fluid.goblinlabour.milk");
             }
         });
-        GuideBook.BOOK.giveOnJoin();
         DevHooks.initServer();
         LOGGER.info("Goblin Labour loaded");
     }
