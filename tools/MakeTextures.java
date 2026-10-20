@@ -1,153 +1,250 @@
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Generates the 16x16 item textures and the 128x128 mod icon from character maps.
+ * Generates the 16x16 item textures from character maps. Each map draws its own outline ('o'); '.' is transparent.
  * Run from the project root: java tools/MakeTextures.java
  */
 public class MakeTextures {
     static final String ASSETS = "src/main/resources/assets/goblinlabour/";
 
-    static final String[] HEAD = {
-            "................",
-            "................",
-            "....GGGGGGGG....",
-            "...GGGGGGGGGG...",
-            "..EGGGGGGGGGGE..",
-            ".EEGGGGGGGGGGEE.",
-            "EEEGYYGGGGYYGEEE",
-            "EEEGYBGGGGBYGEEE",
-            ".EEGGGGGGGGGGEE.",
-            "..EGGGGNNGGGGE..",
-            "...GGGGGGGGGG...",
-            "...GGDDDDDDGG...",
-            "....GDWDDWDG....",
-            ".....GGGGGG.....",
-            "................",
-            "................",
-    };
-    static final Map<Character, Integer> HEAD_COLORS = Map.of(
-            'G', 0x6BB04E, 'E', 0x55913D, 'Y', 0xF2D14B, 'B', 0x1C1C1C, 'N', 0x3E6E2C, 'D', 0x2B1B12, 'W', 0xEDE6D2);
+    /** Item texture name -> rows and colours ("c=RRGGBB ..."). */
+    static final Map<String, Object[]> ITEMS = new LinkedHashMap<>();
 
-    static final String[] MEAT = {
-            "................",
-            "................",
-            ".....RRRRRR.....",
-            "....RrRRRRrR....",
-            "...RRRRSSRRRR...",
-            "...RrRRSSRRrR...",
-            "..RRRSSSSSSRRR..",
-            "..RRRSSSSSSRRR..",
-            "...RrRRSSRRrR...",
-            "...RRRRSSRRRR...",
-            "....RrRRRRrR....",
-            ".....RRRRRR.....",
-            "................",
-            "................",
-            "................",
-            "................",
-    };
-    static final Map<Character, Integer> MEAT_COLORS = Map.of('R', 0x8E3A2F, 'r', 0xB4574A, 'S', 0xD8C08A);
-
-    static final String[] BLANK = {
-            "................",
-            "......PPPP......",
-            ".....PPPPPP.....",
-            "....pPPPPPPp....",
-            "....pPKPPKPp....",
-            ".....PPPPPP.....",
-            "......PPPP......",
-            ".....PPPPPP.....",
-            "....PPPPPPPP....",
-            "...PPPPPPPPPP...",
-            "...PPPPPPPPPP...",
-            "....PPPPPPPP....",
-            ".....PP..PP.....",
-            ".....PP..PP.....",
-            "................",
-            "................",
-    };
-    static final Map<Character, Integer> BLANK_COLORS = Map.of('P', 0xA8C48A, 'p', 0x8FA872, 'K', 0x3A3A2A);
-
-    static final String[] STAFF = {
-            "............GGG.",
-            "...........GGGGG",
-            "...........GYGYG",
-            "...........GGGGG",
-            "............GDG.",
-            "...........SS...",
-            "..........SS....",
-            ".........SS.....",
-            "........SS......",
-            ".......SS.......",
-            "......SS........",
-            ".....SS.........",
-            "....SS..........",
-            "...SS...........",
-            "..SS............",
-            ".SS.............",
-    };
-    static final Map<Character, Integer> STAFF_COLORS = Map.of('G', 0x6BB04E, 'Y', 0xF2D14B, 'D', 0x2B1B12, 'S', 0x8A6236);
-
-    static final String[] BOOK = {
-            "................",
-            "...SCCCCCCCCC...",
-            "..SDCCCCCCCCCP..",
-            "..SDCCCCCCCCCPp.",
-            "..SDCCCYYYCCCPp.",
-            "..SDCCYYYYYCCPp.",
-            "..SDCCYBYBYCCPp.",
-            "..SDCCYYYYYCCPp.",
-            "..SDCCCYYYCCCPp.",
-            "..SDCCCCCCCCCPp.",
-            "..SDCCCCCCCCCPp.",
-            "..SDCCCCCCCCCPp.",
-            "..SDCCCCCCCCCPp.",
-            "...SPPPPPPPPPp..",
-            "....pppppppppp..",
-            "................",
-    };
-    static final Map<Character, Integer> BOOK_COLORS = Map.of(
-            'S', 0x1F4A26, 'D', 0x2F6B38, 'C', 0x3E8E4B, 'Y', 0x8CC63F, 'B', 0x1C1C1C, 'P', 0xEDE6D2, 'p', 0xC9BFA3);
-
-    /** Gold ring with a goblin-eye gem; drawn with its own outline (the automatic one would darken the thin band). */
-    static final String[] RING = {
-            "................",
-            "......OOOO......",
-            ".....OGGGGO.....",
-            ".....OYYBYO.....",
-            ".....OGGGGO.....",
-            "......OAAO......",
-            "....OOAAAAOO....",
-            "...OAAaOOaAAO...",
-            "..OAAO....OAAO..",
-            "..OAO......OAO..",
-            "..OAO......OAO..",
-            "..OAaO....OaAO..",
-            "...OAAaOOaAAO...",
-            "....OOAAAAOO....",
-            "......OOOO......",
-            "................",
-    };
-    static final Map<Character, Integer> RING_COLORS = Map.of(
-            'O', 0x5A3F0E, 'A', 0xF2C443, 'a', 0xB8861C, 'G', 0x4E9A3A, 'Y', 0xF2D14B, 'B', 0x1C1C1C);
-
-    public static void main(String[] args) throws Exception {
-        save(render(RING, RING_COLORS, false), ASSETS + "textures/item/goblin_ring.png");
-        save(render(BOOK, BOOK_COLORS), ASSETS + "textures/item/guide_book.png");
-        save(render(STAFF, STAFF_COLORS), ASSETS + "textures/item/goblin_staff.png");
-        BufferedImage head = render(HEAD, HEAD_COLORS);
-        save(head, ASSETS + "textures/item/goblin_head.png");
-        // the mod icon (icon.png) comes from tools/MakeLogo.java
-        save(render(MEAT, MEAT_COLORS), ASSETS + "textures/item/goblin_meat_pack.png");
-        save(render(BLANK, BLANK_COLORS), ASSETS + "textures/item/goblin_blank.png");
-        System.out.println("Textures written");
+    static void item(String name, String colors, String... rows) {
+        ITEMS.put(name, new Object[]{rows, colors(colors)});
     }
 
-    static BufferedImage render(String[] rows, Map<Character, Integer> colors) {
-        return render(rows, colors, true);
+    static Map<Character, Integer> colors(String spec) {
+        Map<Character, Integer> map = new HashMap<>();
+        for (String entry : spec.trim().split("\\s+")) {
+            map.put(entry.charAt(0), Integer.parseInt(entry.substring(2), 16));
+        }
+        return map;
+    }
+
+    static {
+        item("goblin_meat_pack", "d=6E2419 m=D98C76 o=4A1A14 P=F6EED8 Q=D8C8A0 q=8C7656 R=9E3A2C r=C4604C S=EDE0C0 s=A08A68",
+                "................",
+                ".....PS..SQ.....",
+                "......SQSq......",
+                "..oooooSqooooo..",
+                ".orrrrrQsrrRRRo.",
+                ".orRmRRSsRRmRdo.",
+                ".oRRRRRPqRRRRdo.",
+                ".oRRmRRSsRRRRdo.",
+                ".SSQSSPSSSSQSPS.",
+                ".qssssqssqssssq.",
+                ".oRRRRRSqRRmRdo.",
+                ".odRRmRQsRRRddo.",
+                ".oddRRRSsRRdddo.",
+                "..oooooPqooooo..",
+                "................",
+                "................");
+        item("goblin_heart", "d=7A1210 o=3E0A0A R=B0221C r=E0503C S=8A2A22 s=6A1A16 W=FFC8B8 X=FF5A30",
+                "................",
+                ".....oo..oo.....",
+                "...oooSoosooo...",
+                "..orrrRooRRRRo..",
+                ".orWrRRRRRRXRdo.",
+                ".orrRRXRRRRRRdo.",
+                ".oRRRRRXRRRRRdo.",
+                ".oRRXRRRRRXRddo.",
+                "..oRRRRRRRRddo..",
+                "...oRRRXRRddo...",
+                "....oRRRRddo....",
+                ".....oRRddo.....",
+                "......oddo......",
+                ".......oo.......",
+                "................",
+                "................");
+        item("goblin_skeleton", "B=B4AA8E o=4A4436 W=E8E2CC",
+                ".......oo.......",
+                "......oWBo......",
+                "..oooooWBooooo..",
+                ".oWWWWWWBBBBBBo.",
+                ".oBooooWBooooBo.",
+                ".oWWWWoWBoWWBBo.",
+                ".oBooooWBooooBo.",
+                "..oWWWoWBoWWBo..",
+                "..oooooWBooooo..",
+                "...oWWoWBoWBo...",
+                "....oooWBooo....",
+                "......oWBo......",
+                "...ooWWWBBBoo...",
+                "..oWWBoWBoWBBo..",
+                "..oWBo....oWBo..",
+                "...oo......oo...");
+        item("goblin_limbs", "B=B4AA8E D=4A7834 G=6BA04A L=9ACC72 o=22381A P=F6EED8 Q=D8C8A0 q=8C7656 S=EDE0C0 s=A08A68 t=A8A8B4 W=E8E2CC",
+                "o..o..oWWBo.o..o",
+                "tootootLGtootoot",
+                "oGoGoGoLGDGoGoGo",
+                "GoGGGooLGGoGGGo.",
+                "oLLGGDoLGDLLGGDo",
+                ".oLGDooLGDoLGDo.",
+                ".oLGDoLLGDoLGDo.",
+                "ooLGDoLLGDooLGDo",
+                "SSSQSSPSSSSQSPSS",
+                "sqssssqssqssssqs",
+                "oLGDo.oLGDooLGDo",
+                ".oLGDooLGDoLGDo.",
+                ".oLGoooLGLoLGDo.",
+                ".oLDtLGGGDoGDo..",
+                "..oDtDDDDDoLGDo.",
+                "...ooooooooooo..");
+        item("goblin_skin", "d=4A7834 G=6BA04A H=C8F0B0 L=A8D884 o=24401A S=C8B080",
+                "................",
+                "..oo........oo..",
+                ".oLGo......oGGo.",
+                ".oGGGooooooGGdo.",
+                "..oGLSGSGGGGdo..",
+                "..oLGGSGGGGHdo..",
+                "...oGSGSGGGGo...",
+                "...oGGGGGGHGo...",
+                "...oGHGGGGGdo...",
+                "...oGGGGSGSdo...",
+                "..oLGGGGGSGGdo..",
+                "..oGGGGGSGSHdo..",
+                ".oGGdooooooGGdo.",
+                ".oGdo......oddo.",
+                "..oo........oo..",
+                "................");
+        item("raw_goblin_blank", "A=CC9A8C D=A0706A d=A0706A K=7A4A44 L=E8C0B0 N=A0706A o=5A3A34 P=9A5050",
+                ".....oooooo.....",
+                "....oLAAAAAo....",
+                "oo.oLAAAAAADo.oo",
+                "oLLAAKKAAKKADDDo",
+                ".oLAAAAAAAAADDo.",
+                "..ooAAANNAADoo..",
+                ".....oAAADo.....",
+                "...ooAAAAAAoo...",
+                "..oLAoAAAAoADo..",
+                "..oAAoPAAPoADo..",
+                "..oAAoAAADoADo..",
+                "..oLdoAAADodDo..",
+                "...oooAAADooo...",
+                "....oAAooADo....",
+                "....oADooADo....",
+                "....ooo..ooo....");
+        // the blank in the inventory: asleep; goblin_blank_awake is shown in the hand and under the mouse
+        item("goblin_blank", "A=6BA04A D=4A7834 d=4A7834 K=2A4A1C L=9ACC72 N=4A7834 o=22381A P=3A5A26",
+                ".....oooooo.....",
+                "....oLAAAAAo....",
+                "oo.oLAAAAAADo.oo",
+                "oLLAAKKAAKKADDDo",
+                ".oLAAAAAAAAADDo.",
+                "..ooAAANNAADoo..",
+                ".....oAAADo.....",
+                "...ooAAAAAAoo...",
+                "..oLAoAAAAoADo..",
+                "..oAAoPAAPoADo..",
+                "..oAAoAAADoADo..",
+                "..oLdoAAADodDo..",
+                "...oooAAADooo...",
+                "....oAAooADo....",
+                "....oADooADo....",
+                "....ooo..ooo....");
+        item("goblin_blank_awake", "A=6BA04A B=1C1C1C D=4A7834 d=4A7834 L=9ACC72 N=4A7834 o=22381A P=3A5A26 Y=FFE45A",
+                ".....oooooo.....",
+                "....oLAAAAAo....",
+                "oo.oLAAAAAADo.oo",
+                "oLLAAYYAAYYADDDo",
+                ".oLAAYBAABYADDo.",
+                "..ooAAANNAADoo..",
+                ".....oAAADo.....",
+                "...ooAAAAAAoo...",
+                "..oLAoAAAAoADo..",
+                "..oAAoPAAPoADo..",
+                "..oAAoAAADoADo..",
+                "..oLdoAAADodDo..",
+                "...oooAAADooo...",
+                "....oAAooADo....",
+                "....oADooADo....",
+                "....ooo..ooo....");
+        // the head in the inventory: asleep; goblin_head_awake is shown in the hand and under the mouse
+        item("goblin_head", "D=4A7834 G=6BA04A L=9ACC72 N=3A6028 n=3E6A2E o=22381A",
+                "................",
+                "................",
+                ".....oooooo.....",
+                "....oLGGGGGo....",
+                "...oLGGGGGGDo...",
+                ".oooGGGGGGGGooo.",
+                ".oLoGGGGGGGGoDo.",
+                "..oLGnnGGnnGDo..",
+                "...oGGGGGGGGo...",
+                "...oGGGNNGGDo...",
+                "...oGGGGGGGDo...",
+                "...oGnnnnnnDo...",
+                "....oGGGGGDo....",
+                ".....oooooo.....",
+                "................",
+                "................");
+        item("goblin_head_awake", "D=4A7834 G=6BA04A K=2B1B12 L=9ACC72 N=3A6028 o=22381A R=C02A2A W=E8E2CC Y=FFE45A",
+                "................",
+                "................",
+                ".....oooooo.....",
+                "....oLGGGGGo....",
+                "...oLGGGGGGDo...",
+                ".oooGGGGGGGGooo.",
+                ".oLoGYYGGYYGoDo.",
+                "..oLGYRGGRYGDo..",
+                "...oGGGGGGGGo...",
+                "...oGGGNNGGDo...",
+                "...oGKKKKKKDo...",
+                "...oGKWKKWKDo...",
+                "....oGGGGGDo....",
+                ".....oooooo.....",
+                "................",
+                "................");
+        // drawn as inside pixels with an automatic outline in the drafts, so the outline is closed everywhere
+        item("goblin_staff", "b=7A5530 D=4A7834 d=6E2419 G=6BA04A K=2B1B12 L=9ACC72 l=B08850 m=9E3A2C o=22381A S=EDE0C0 s=A08A68 W=E8E2CC X=FF5A30 Y=FFE45A",
+                "...........oooo.",
+                "..........oLGGDo",
+                "..........oLYGYo",
+                "..........oLGGDo",
+                ".........ooGKWKo",
+                "........ommoooo.",
+                ".......omXmSmo..",
+                "......omSmXmdo..",
+                "......omXSmdo...",
+                ".....olmmSdo....",
+                "....olboooo.....",
+                "...olbo.........",
+                "..oSso..........",
+                ".oSso...........",
+                "olbo............",
+                "obo.............");
+        item("goblin_ring", "A=F2C443 a=B8861C C=D8FFFC c=4ED8D0 D=2F6A22 G=4E9A3A L=7CC45E o=5A3F0E Y=FFE45A",
+                "......oooo......",
+                ".....oLGGGo.....",
+                ".....oYGGYo.....",
+                "....ooGDDGoo....",
+                "...oCoAAAAoCo...",
+                "..oCcAaooaAcCo..",
+                "..oAAo....oAAo..",
+                ".oAAo......oaAo.",
+                ".oAo........oao.",
+                ".oAo........oao.",
+                ".oAo........oao.",
+                ".oAao......oaao.",
+                "..oAao....oaao..",
+                "...oAaaooaaao...",
+                "....oaaaaaao....",
+                ".....oooooo.....");
+    }
+
+    public static void main(String[] args) throws Exception {
+        for (Map.Entry<String, Object[]> e : ITEMS.entrySet()) {
+            @SuppressWarnings("unchecked")
+            Map<Character, Integer> colors = (Map<Character, Integer>) e.getValue()[1];
+            save(render((String[]) e.getValue()[0], colors, false), ASSETS + "textures/item/" + e.getKey() + ".png");
+        }
+        // the guide book comes from tools/make_book_texture.py, the mod icon (icon.png) from tools/MakeLogo.java
+        System.out.println("Textures written");
     }
 
     static BufferedImage render(String[] rows, Map<Character, Integer> colors, boolean outline) {

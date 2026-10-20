@@ -2,10 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "  B",
-    " S ",
-    "S  "
+    "H  ",
+    " C ",
+    "  S"
   ],
-  "key": { "B": "goblinlabour:goblin_blank", "S": "minecraft:stick" },
-  "result": { "id": "goblinlabour:goblin_staff" }
+  "key": {
+    "H": "goblinlabour:goblin_head",
+    "C": "goblinlabour:goblin_heart",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "goblinlabour:goblin_staff"
+  }
 }

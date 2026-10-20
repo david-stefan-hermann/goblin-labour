@@ -1,6 +1,16 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [ "minecraft:chest", "goblinlabour:goblin_meat_pack" ],
-  "result": { "id": "goblinlabour:goblin_chest" }
+  "pattern": [
+    " M ",
+    "MCM",
+    " M "
+  ],
+  "key": {
+    "M": "goblinlabour:goblin_meat_pack",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "goblinlabour:goblin_chest"
+  }
 }

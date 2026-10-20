@@ -2,7 +2,7 @@
 
 <img src="src/main/resources/assets/goblinlabour/icon.png" alt="Goblin Labour logo: a green goblin face" width="128" align="right">
 
-Goblin workers for Minecraft 26.2 (Fabric). Craft a **goblin** out of rotten flesh, give it a **Goblin Straw Bed** and
+Goblin workers for Minecraft 26.2 (Fabric). Put a **goblin** together from rotten flesh, bones and leather, give it a **Goblin Straw Bed** and
 some tools, and it chops, farms, collects and digs for you while you do something more interesting. Goblins unload
 into **Goblin Chests**, the **Goblin Staff** sends them to dig shafts and tunnels, the **Goblin Ring** calls a mining
 crew to your side, and the **Milk Can** takes what the farmers milk. Everything is in its own creative tab,
@@ -31,15 +31,15 @@ This page follows the book chapter by chapter and adds the details that do not f
 <!-- listing:skip -->
 | Chapter | |
 |---|---|
-| [Getting Started](#getting-started) | from rotten flesh to a working goblin |
+| [Getting Started](#getting-started) | from goblin parts to a working goblin |
+| [Goblin Parts](#goblin-parts) | meat packs, heart, skeleton, limbs and skin |
 | [Goblin Blank](#goblin-blank) | a goblin before it wakes up |
 | [Goblin Straw Bed](#goblin-straw-bed) | where a goblin lives, its job menu and its home |
 | [Goblin Chest](#goblin-chest) | where goblins unload, in sixteen colours |
 | [Goblin Head](#goblin-head) | shows the borders of the homes |
 | [Goblin Staff](#goblin-staff) | picks goblins and orders shafts and tunnels |
 | [Goblin Ring](#goblin-ring) | a mining crew at your side for five minutes |
-| [Milk Can](#milk-can) | ten buckets of milk |
-| [Milk Can Expansion](#milk-can-expansion) | a twenty bucket tank that pipes can reach |
+| [Milk Can](#milk-can) | ten buckets of milk, and the twenty bucket tank under it |
 | [Jobs](#jobs) | Rest, Chop, Farm, Collect |
 | [Farming](#farming) | what a farmer does with which tool |
 | [Tools and Dangers](#tools-and-dangers) | tools, torches, scaffold, death |
@@ -54,7 +54,8 @@ chat.
 
 > *"Reporting for duty, boss!"*
 
-1. Craft nine rotten flesh into a **Goblin Meat Pack** and smelt (or smoke) it into a **Goblin Blank**.
+1. Craft the five [Goblin Parts](#goblin-parts), put them together into a **Raw Goblin Blank** and smelt (or smoke) it
+   into a **Goblin Blank**.
 2. Put a **Goblin Straw Bed** down and right-click it with the blank: a goblin with a random name appears and is bound
    to that bed.
 3. Right-click the goblin and give it tools.
@@ -74,18 +75,64 @@ necklace, a single fang and a topknot with a braid.
 All screens use a goblin-green look; every setting (radius, shaft size, stairs, target height, tunnel width, height,
 length) has a tooltip.
 
+## Goblin Parts
+
+A goblin is put together from five parts: a head, a heart, a skeleton, limbs and skin. Four Goblin Meat Packs hold
+them in the corners of a Raw Goblin Blank.
+
+> *"Who took my left arm? I had it a minute ago!"*
+
+**Crafting**
+
+- **Goblin Meat Pack** – four rotten flesh in a square (any 2x2 of the grid).
+- **Goblin Heart** – it beats on redstone:
+
+  ```
+  M R M      M = goblin meat pack
+  R B R      R = redstone dust
+  M R M      B = bundle (any colour)
+  ```
+
+- **Goblin Skeleton** – bones and string around a bone block:
+
+  ```
+  b s b      b = bone, s = string
+  s K s      K = bone block
+  b s b
+  ```
+
+- **Goblin Limbs** – arms and legs:
+
+  ```
+  s s s      s = string
+  b b b      b = bone
+  f f f      f = flint
+  ```
+
+- **Goblin Skin** – leather stuck together; a honey bottle works wherever a slime ball does (the empty bottle stays in
+  the grid):
+
+  ```
+  L S L      L = leather
+  S L S      S = slime ball or honey bottle
+  L S L
+  ```
+
+- **Goblin Head** – the head is the [Goblin Head](#goblin-head), the same item that shows the borders of the homes.
+
 ## Goblin Blank
 
-A goblin that is not awake yet. A straw bed wakes it, and it keeps its name for good.
+A goblin that is not awake yet: it only blinks when you hold it or point at it in an inventory. A straw bed wakes it,
+and it keeps its name for good.
 
 > *"My bed! Where's my bed?!"*
 
-**Crafting** – nine rotten flesh, shapeless, make a **Goblin Meat Pack**; smelt or smoke the pack into a blank:
+**Crafting** – the five parts and four Goblin Meat Packs make a **Raw Goblin Blank**; smelt or smoke it into a blank:
 
 ```
-R R R
-R R R      R = rotten flesh
-R R R
+M H M      M = goblin meat pack, H = goblin head
+L B S      L = goblin limbs, B = goblin heart, S = goblin skin
+M K M      K = goblin skeleton
 ```
 
 **Use**
@@ -133,7 +180,13 @@ bone horns on the lid and a green eye on the lock plate; when it opens the lid t
 
 > *"No room left for my loot. Empty the chests!"*
 
-**Crafting** – a chest and a Goblin Meat Pack, shapeless.
+**Crafting** – a chest with a Goblin Meat Pack on each side:
+
+```
+  M
+M C M      M = goblin meat pack, C = chest
+  M
+```
 
 **Use**
 
@@ -151,11 +204,18 @@ unload into all of them.
 
 ## Goblin Head
 
-A goblin's head on a torch. It shows where the homes end.
+A goblin's head. Held, it opens its glowing eyes and shows where the homes end. It is also the head of every Raw
+Goblin Blank and the top of the Goblin Staff.
 
 > *"There's no way out of our home. Open a door for me!"*
 
-**Crafting** – a Goblin Blank and a torch, shapeless.
+**Crafting**
+
+```
+M e M      M = goblin meat pack, e = spider eye
+L G L      L = leather, G = glowstone
+M e M
+```
 
 **Use**
 
@@ -167,12 +227,12 @@ The staff picks goblins and sends them to dig shafts and tunnels.
 
 > *"Yes, master!"*
 
-**Crafting** – a Goblin Blank on two sticks:
+**Crafting** – a Goblin Head on a Goblin Heart on a stick:
 
 ```
-    B
-  S        B = goblin blank, S = stick
-S
+H          H = goblin head
+  B        B = goblin heart
+    S      S = stick
 ```
 
 **Use**
@@ -207,12 +267,12 @@ pick up items.
 
 > *"Shiny rocks for the boss!"*
 
-**Crafting** – a gold ingot in each corner, a diamond in the top middle, three blanks:
+**Crafting** – a Raw Goblin Blank between two diamonds, set in gold:
 
 ```
-G D G      G = gold ingot, D = diamond
-B   B      B = goblin blank
-G B G
+D R D      D = diamond, R = raw goblin blank
+G   G      G = gold ingot
+G G G
 ```
 
 **Use**
@@ -278,12 +338,10 @@ I I I
   item shows how much).
 - Hoppers put buckets in from the top and the sides and take them out below; a comparator reads the level.
 
-## Milk Can Expansion
+### Milk Can Expansion
 
 A full block tank in the milk can's metal that holds twenty buckets. A Milk Can standing on it pours its milk down
 into it, two buckets a second.
-
-> *"Nothing goes to waste!"*
 
 **Crafting** – eight iron ingots around a bucket:
 

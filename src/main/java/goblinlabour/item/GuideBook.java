@@ -27,6 +27,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * The content of the guide book, as data: chapters of sections, which the screen of bcf-guide-book-lib wraps and
@@ -40,7 +41,8 @@ public final class GuideBook {
             .page(0xFFEEF2DD, 0xFF9DB68A).ink(0xFF1F4F16, 0xFF2E6B1F, 0xFF14260F, 0xFF2E4A27)
             .slots(0xFFDDE5C6, 0xFF9DB68A, 0xFF4E6B42)
             .buttons(0xFF2F8A44, 0xFF43B25A, 0xFF55705A, 0xFF163C1E, 0xFF7FD68F, 0xFF1E5A2C, 0xFFFFFFFF, 0xFFC9D6C6)
-            .build(), GuideBook::chapters);
+            .build(), GuideBook::chapters)
+            .standIns(Map.of("#goblinlabour:sticky", "minecraft:slime_ball", "#minecraft:bundles", "minecraft:bundle"));
 
     private static final int TICKS_PER_MINUTE = 20 * 60;
 
@@ -65,9 +67,17 @@ public final class GuideBook {
                         line(Items.IRON_PICKAXE, "start.step3"),
                         line(GoblinLabour.GOBLIN_CHEST_ITEM, "start.step4"),
                         crafting, recipe("guide_book"), new Text(key("start.recipe")))),
+                new Chapter(key("parts"), stack(GoblinLabour.GOBLIN_HEART), Chapter.Side.LEFT, List.of(
+                        new Text(key("parts.text")), new Quote(key("parts.motto")),
+                        crafting, recipe("goblin_meat_pack"), new Text(key("parts.meat")),
+                        recipe("goblin_heart"), new Text(key("parts.heart")),
+                        recipe("goblin_skeleton"), new Text(key("parts.skeleton")),
+                        recipe("goblin_limbs"), new Text(key("parts.limbs")),
+                        recipe("goblin_skin"), new Text(key("parts.skin")),
+                        line(GoblinLabour.GOBLIN_HEAD, "parts.head"))),
                 new Chapter("item.goblinlabour.goblin_blank", stack(GoblinLabour.GOBLIN_BLANK), Chapter.Side.LEFT, List.of(
                         new Text(key("blank.text")), new Quote(key("blank.motto")),
-                        crafting, recipe("goblin_meat_pack"), new Text(key("blank.smelt")),
+                        crafting, recipe("raw_goblin_blank"), new Text(key("blank.smelt")),
                         turn, use, new Text(key("blank.use")), new Text(key("blank.back")))),
                 new Chapter("block.goblinlabour.goblin_straw_bed", stack(GoblinLabour.GOBLIN_STRAW_BED_ITEM), Chapter.Side.LEFT, List.of(
                         new Text(key("bed.text")), new Quote(key("bed.motto")),
@@ -82,7 +92,7 @@ public final class GuideBook {
                         line(GoblinLabour.GOBLIN_CHEST_ITEMS.get(DyeColor.RED), "chest.dye"))),
                 new Chapter("item.goblinlabour.goblin_head", stack(GoblinLabour.GOBLIN_HEAD), Chapter.Side.LEFT, List.of(
                         new Text(key("head.text")), new Quote(key("head.motto")),
-                        crafting, recipe("goblin_head"),
+                        crafting, recipe("goblin_head"), new Text(key("head.part")),
                         turn, use, new Text(key("head.use")))),
                 new Chapter("item.goblinlabour.goblin_staff", stack(GoblinLabour.GOBLIN_STAFF), Chapter.Side.LEFT, List.of(
                         new Text(key("staff.text")), new Quote(key("staff.motto")),
@@ -110,12 +120,11 @@ public final class GuideBook {
                         new Text(key("can.text"), MilkChurnBlockEntity.CAPACITY / MilkChurnBlockEntity.BUCKET),
                         new Quote(key("can.motto")),
                         crafting, recipe("milk_churn"),
-                        turn, use, new Text(key("can.use")), new Text(key("can.level")), new Text(key("can.hopper")))),
-                new Chapter("block.goblinlabour.milk_can_expansion", stack(GoblinLabour.MILK_CAN_EXPANSION_ITEM), Chapter.Side.LEFT, List.of(
+                        turn, use, new Text(key("can.use")), new Text(key("can.level")), new Text(key("can.hopper")),
+                        turn, new Heading("block.goblinlabour.milk_can_expansion"),
                         new Text(key("expansion.text"), MilkCanExpansionBlockEntity.CAPACITY_BUCKETS),
-                        new Quote(key("expansion.motto")),
-                        crafting, recipe("milk_can_expansion"),
-                        turn, use, new Text(key("expansion.use")), new Text(key("expansion.pipes")))),
+                        recipe("milk_can_expansion"),
+                        new Text(key("expansion.use")), new Text(key("expansion.pipes")))),
                 new Chapter(key("jobs"), stack(Items.IRON_AXE), Chapter.Side.RIGHT, List.of(
                         new Text(key("jobs.text")), new Quote(key("jobs.motto")),
                         line(GoblinLabour.GOBLIN_STRAW_BED_ITEM, "jobs.rest"),

@@ -168,6 +168,12 @@ public final class GoblinLabour implements ModInitializer {
     public static final Item GOBLIN_STRAW_BED_ITEM = registerItem("goblin_straw_bed",
             props -> new BlockItem(GOBLIN_STRAW_BED, props.useBlockDescriptionPrefix()));
     public static final Item GOBLIN_MEAT_PACK = registerItem("goblin_meat_pack", Item::new);
+    // the body parts a raw blank is crafted from; the head is GOBLIN_HEAD
+    public static final Item GOBLIN_HEART = registerItem("goblin_heart", Item::new);
+    public static final Item GOBLIN_SKELETON = registerItem("goblin_skeleton", Item::new);
+    public static final Item GOBLIN_LIMBS = registerItem("goblin_limbs", Item::new);
+    public static final Item GOBLIN_SKIN = registerItem("goblin_skin", Item::new);
+    public static final Item RAW_GOBLIN_BLANK = registerItem("raw_goblin_blank", props -> new Item(props.stacksTo(16)));
     public static final Item GOBLIN_BLANK = registerItem("goblin_blank", props -> new GoblinBlankItem(props.stacksTo(16)));
     public static final Item GOBLIN_HEAD = registerItem("goblin_head", props -> new GoblinHeadItem(props.stacksTo(1)));
     public static final Item GOBLIN_STAFF = registerItem("goblin_staff", props -> new GoblinStaffItem(props.stacksTo(1)));
@@ -219,12 +225,17 @@ public final class GoblinLabour implements ModInitializer {
                     .displayItems((params, out) -> {
                         out.accept(GUIDE_BOOK);
                         out.accept(GOBLIN_MEAT_PACK);
+                        out.accept(GOBLIN_HEART);
+                        out.accept(GOBLIN_SKELETON);
+                        out.accept(GOBLIN_LIMBS);
+                        out.accept(GOBLIN_SKIN);
+                        out.accept(GOBLIN_HEAD);
+                        out.accept(RAW_GOBLIN_BLANK);
                         out.accept(GOBLIN_BLANK);
                         out.accept(GOBLIN_STRAW_BED_ITEM);
                         chestColours().forEach(color -> out.accept(GOBLIN_CHEST_ITEMS.get(color)));
                         out.accept(MILK_CHURN_ITEM);
                         out.accept(MILK_CAN_EXPANSION_ITEM);
-                        out.accept(GOBLIN_HEAD);
                         out.accept(GOBLIN_STAFF);
                         out.accept(GOBLIN_RING);
                         out.accept(GOBLIN_SCAFFOLD_ITEM);

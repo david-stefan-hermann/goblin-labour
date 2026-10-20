@@ -2,10 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "GDG",
-    "B B",
-    "GBG"
+    "DBD",
+    "G G",
+    "GGG"
   ],
-  "key": { "G": "minecraft:gold_ingot", "D": "minecraft:diamond", "B": "goblinlabour:goblin_blank" },
-  "result": { "id": "goblinlabour:goblin_ring" }
+  "key": {
+    "D": "minecraft:diamond",
+    "B": "goblinlabour:raw_goblin_blank",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "goblinlabour:goblin_ring"
+  }
 }

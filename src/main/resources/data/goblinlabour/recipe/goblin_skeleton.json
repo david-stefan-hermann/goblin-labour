@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BSB",
+    "SXS",
+    "BSB"
+  ],
+  "key": {
+    "B": "minecraft:bone",
+    "S": "minecraft:string",
+    "X": "minecraft:bone_block"
+  },
+  "result": {
+    "id": "goblinlabour:goblin_skeleton"
+  }
+}
