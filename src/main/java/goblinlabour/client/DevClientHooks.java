@@ -164,12 +164,14 @@ public final class DevClientHooks {
             // a cursor warp produces no move event on X11, so feed the move to the mouse handler directly
             var left = net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class.getDeclaredField("leftPos");
             var top = net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class.getDeclaredField("topPos");
-            var onMove = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class);
+            // 26.3: onMove(window, x, y, dx, dy); the relative move only counts while the mouse is grabbed
+            var onMove = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class,
+                    double.class, double.class);
             left.setAccessible(true);
             top.setAccessible(true);
             onMove.setAccessible(true);
             onMove.invoke(minecraft.mouseHandler, minecraft.getWindow().handle(),
-                    (double) (left.getInt(screen) + slot.x + 8) * scale, (double) (top.getInt(screen) + slot.y + 8) * scale);
+                    (double) (left.getInt(screen) + slot.x + 8) * scale, (double) (top.getInt(screen) + slot.y + 8) * scale, 0.0, 0.0);
         } catch (ReflectiveOperationException e) {
             GoblinLabour.LOGGER.error("Dev: could not move the mouse", e);
             return;
