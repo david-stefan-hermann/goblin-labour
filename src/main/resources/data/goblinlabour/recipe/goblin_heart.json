@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MRM",
+    "RBR",
+    "MRM"
+  ],
+  "key": {
+    "M": "goblinlabour:goblin_meat_pack",
+    "R": "minecraft:redstone",
+    "B": "#minecraft:bundles"
+  },
+  "result": {
+    "id": "goblinlabour:goblin_heart"
+  }
+}

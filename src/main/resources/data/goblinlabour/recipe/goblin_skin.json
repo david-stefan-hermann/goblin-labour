@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LSL",
+    "SLS",
+    "LSL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "S": "#goblinlabour:sticky"
+  },
+  "result": {
+    "id": "goblinlabour:goblin_skin"
+  }
+}

@@ -33,6 +33,8 @@ public final class DevClientHooks {
         if (ticksInWorld == 80) staffClick(minecraft);
         if (ticksInWorld == 80) staffPick(minecraft);
         if (ticksInWorld == 120) staffChest(minecraft);
+        if (ticksInWorld == 200) hoverSlot(minecraft, true);
+        if (ticksInWorld == 220) hoverSlot(minecraft, false);
         if (ticksInWorld == 200) openBook(minecraft, 1);
         if (ticksInWorld == 100) grab(minecraft, name + ".png");
         if (ticksInWorld == 260) grab(minecraft, name + "-b.png");
@@ -140,6 +142,39 @@ public final class DevClientHooks {
         } else {
             GoblinLabour.LOGGER.info("Dev: crosshair on no block for the chest click");
         }
+    }
+
+    private static final String HOVER_PROPERTY = "goblinlabour.dev.hover";
+
+    /**
+     * -Dgoblinlabour.dev.hover=N: opens the inventory at tick 200 (after the scene's items arrived), then puts the
+     * mouse over hotbar slot N, so the second screenshot shows the awake textures of blank and head.
+     */
+    private static void hoverSlot(Minecraft minecraft, boolean open) {
+        String raw = System.getProperty(HOVER_PROPERTY);
+        if (raw == null) return;
+        if (open) {
+            minecraft.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(minecraft.player));
+            return;
+        }
+        if (!(minecraft.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen screen)) return;
+        net.minecraft.world.inventory.Slot slot = screen.getMenu().getSlot(36 + Integer.parseInt(raw.trim()));
+        int scale = minecraft.getWindow().getGuiScale();
+        try {
+            // a cursor warp produces no move event on X11, so feed the move to the mouse handler directly
+            var left = net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class.getDeclaredField("leftPos");
+            var top = net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class.getDeclaredField("topPos");
+            var onMove = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class);
+            left.setAccessible(true);
+            top.setAccessible(true);
+            onMove.setAccessible(true);
+            onMove.invoke(minecraft.mouseHandler, minecraft.getWindow().handle(),
+                    (double) (left.getInt(screen) + slot.x + 8) * scale, (double) (top.getInt(screen) + slot.y + 8) * scale);
+        } catch (ReflectiveOperationException e) {
+            GoblinLabour.LOGGER.error("Dev: could not move the mouse", e);
+            return;
+        }
+        GoblinLabour.LOGGER.info("Dev: mouse over hotbar slot {} ({})", raw.trim(), slot.getItem());
     }
 
     private static void grab(Minecraft minecraft, String file) {

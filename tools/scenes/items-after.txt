@@ -1,0 +1,14 @@
+clear @a
+gamemode survival @a
+item replace entity @a hotbar.0 with goblinlabour:goblin_head
+item replace entity @a hotbar.1 with goblinlabour:goblin_blank
+item replace entity @a hotbar.2 with goblinlabour:goblin_blank
+item replace entity @a hotbar.3 with goblinlabour:raw_goblin_blank
+item replace entity @a hotbar.4 with goblinlabour:goblin_meat_pack
+item replace entity @a hotbar.5 with goblinlabour:goblin_heart
+item replace entity @a hotbar.6 with goblinlabour:goblin_skeleton
+item replace entity @a hotbar.7 with goblinlabour:goblin_limbs
+item replace entity @a hotbar.8 with goblinlabour:goblin_skin
+item replace entity @a inventory.0 with goblinlabour:goblin_staff
+item replace entity @a inventory.1 with goblinlabour:goblin_ring
+item replace entity @a inventory.2 with goblinlabour:goblin_head

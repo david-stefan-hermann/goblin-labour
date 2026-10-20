@@ -87,11 +87,11 @@ public class GoblinBedScreen extends AbstractContainerScreen<GoblinBedMenu> {
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         graphics.text(font, title, titleLabelX, titleLabelY, GoblinUi.LABEL, false);
-        GoblinBedBlockEntity.Status status = menu.status();
-        Component statusText = menu.hasGoblin()
-                ? Component.translatable("gui.goblinlabour.status", Component.translatable("goblinlabour.status." + status.name().toLowerCase()))
-                : Component.translatable("goblinlabour.bed.empty");
-        graphics.text(font, statusText, 8, 17, GoblinUi.LABEL_SOFT, false);
+        if (menu.hasGoblin()) { // an empty bed says nothing: the guide book tells how to fill it
+            GoblinBedBlockEntity.Status status = menu.status();
+            graphics.text(font, Component.translatable("gui.goblinlabour.status",
+                    Component.translatable("goblinlabour.status." + status.name().toLowerCase())), 8, 17, GoblinUi.LABEL_SOFT, false);
+        }
         graphics.text(font, Component.translatable("gui.goblinlabour.radius", menu.radius()), 8, RADIUS_Y + 3, GoblinUi.LABEL, false);
         if (menu.job().needsAssignment()) {
             graphics.text(font, Component.translatable("gui.goblinlabour.staff_order", Component.translatable(menu.job().translationKey())),

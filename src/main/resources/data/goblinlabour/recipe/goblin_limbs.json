@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "BBB",
+    "FFF"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "B": "minecraft:bone",
+    "F": "minecraft:flint"
+  },
+  "result": {
+    "id": "goblinlabour:goblin_limbs"
+  }
+}

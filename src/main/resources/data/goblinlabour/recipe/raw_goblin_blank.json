@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MHM",
+    "LCS",
+    "MXM"
+  ],
+  "key": {
+    "M": "goblinlabour:goblin_meat_pack",
+    "H": "goblinlabour:goblin_head",
+    "L": "goblinlabour:goblin_limbs",
+    "C": "goblinlabour:goblin_heart",
+    "S": "goblinlabour:goblin_skin",
+    "X": "goblinlabour:goblin_skeleton"
+  },
+  "result": {
+    "id": "goblinlabour:raw_goblin_blank"
+  }
+}

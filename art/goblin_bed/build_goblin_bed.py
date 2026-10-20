@@ -551,7 +551,7 @@ def headboard():
 MODEL_NAMES = {False: "goblin_straw_bed", True: "goblin_straw_bed_bunk"}
 # the bed is half a block longer and has posts, so held and dropped it is drawn smaller than a plain block
 DISPLAY = {
-    "gui": {"rotation": [30, 45, 0], "translation": [0, 0, -2], "scale": [0.5, 0.5, 0.5]},
+    "gui": {"rotation": [30, 45, 0], "translation": [-1, 0, -2], "scale": [0.5, 0.5, 0.5]},
     "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 0, 0], "scale": [0.28, 0.28, 0.28]},
     "firstperson_lefthand": {"rotation": [0, 225, 0], "translation": [0, 0, 0], "scale": [0.28, 0.28, 0.28]},
     "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.25, 0.25, 0.25]},

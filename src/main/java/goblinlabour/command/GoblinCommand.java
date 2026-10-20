@@ -440,8 +440,8 @@ public final class GoblinCommand {
 
     /**
      * Dev: crafts every goblin chest colour with every dye (and the dye before the chest) through the server's
-     * recipes. A dye must give the chest of its colour, the chest's own colour must give nothing, and a chest plus a
-     * meat pack must still give the green chest.
+     * recipes. A dye must give the chest of its colour, the chest's own colour must give nothing. Then every step of
+     * the goblin recipe tree, from rotten flesh to the blank, the staff, the ring and the green chest.
      */
     private static int dyeCheck(CommandSourceStack source) {
         ServerLevel level = source.getLevel();
@@ -460,14 +460,72 @@ public final class GoblinCommand {
                 }
             }
         }
-        ItemStack plain = craft(level, java.util.List.of(new ItemStack(net.minecraft.world.item.Items.CHEST),
-                new ItemStack(GoblinLabour.GOBLIN_MEAT_PACK)));
-        if (plain.is(GoblinLabour.GOBLIN_CHEST_ITEM)) ok++;
-        else wrong.add("chest+meat_pack=" + stackText(plain));
+        ok += treeCheck(level, wrong);
         int okCount = ok;
         source.sendSuccess(() -> Component.literal("Dye check: ok=" + okCount + " wrong=" + wrong.size()
                 + (wrong.isEmpty() ? "" : " " + wrong)), false);
         return wrong.isEmpty() ? 1 : 0;
+    }
+
+    /** Crafts each recipe of the goblin tree from its pattern; returns how many gave the right item. */
+    private static int treeCheck(ServerLevel level, java.util.List<String> wrong) {
+        net.minecraft.world.item.Item mp = GoblinLabour.GOBLIN_MEAT_PACK;
+        java.util.Map<Character, net.minecraft.world.item.Item> key = java.util.Map.ofEntries(
+                java.util.Map.entry('F', net.minecraft.world.item.Items.ROTTEN_FLESH), java.util.Map.entry('M', mp),
+                java.util.Map.entry('R', net.minecraft.world.item.Items.REDSTONE), java.util.Map.entry('U', net.minecraft.world.item.Items.BUNDLE),
+                java.util.Map.entry('E', net.minecraft.world.item.Items.SPIDER_EYE), java.util.Map.entry('L', net.minecraft.world.item.Items.LEATHER),
+                java.util.Map.entry('G', net.minecraft.world.item.Items.GLOWSTONE), java.util.Map.entry('B', net.minecraft.world.item.Items.BONE),
+                java.util.Map.entry('S', net.minecraft.world.item.Items.STRING), java.util.Map.entry('X', net.minecraft.world.item.Items.BONE_BLOCK),
+                java.util.Map.entry('T', net.minecraft.world.item.Items.FLINT), java.util.Map.entry('Y', net.minecraft.world.item.Items.SLIME_BALL),
+                java.util.Map.entry('O', net.minecraft.world.item.Items.HONEY_BOTTLE), java.util.Map.entry('h', GoblinLabour.GOBLIN_HEAD),
+                java.util.Map.entry('c', GoblinLabour.GOBLIN_HEART), java.util.Map.entry('k', GoblinLabour.GOBLIN_SKELETON),
+                java.util.Map.entry('l', GoblinLabour.GOBLIN_LIMBS), java.util.Map.entry('s', GoblinLabour.GOBLIN_SKIN),
+                java.util.Map.entry('r', GoblinLabour.RAW_GOBLIN_BLANK), java.util.Map.entry('t', net.minecraft.world.item.Items.STICK),
+                java.util.Map.entry('D', net.minecraft.world.item.Items.DIAMOND), java.util.Map.entry('g', net.minecraft.world.item.Items.GOLD_INGOT),
+                java.util.Map.entry('C', net.minecraft.world.item.Items.CHEST));
+        // pattern of 9 fields, '.' empty, and the item it must give
+        java.util.List<java.util.Map.Entry<String, net.minecraft.world.item.Item>> tree = java.util.List.of(
+                java.util.Map.entry("FF.FF....", mp),
+                java.util.Map.entry("MRMRURMRM", GoblinLabour.GOBLIN_HEART),
+                java.util.Map.entry("MEMLGLMEM", GoblinLabour.GOBLIN_HEAD),
+                java.util.Map.entry("BSBSXSBSB", GoblinLabour.GOBLIN_SKELETON),
+                java.util.Map.entry("SSSBBBTTT", GoblinLabour.GOBLIN_LIMBS),
+                java.util.Map.entry("LYLYLYLYL", GoblinLabour.GOBLIN_SKIN),
+                java.util.Map.entry("LOLOLOLOL", GoblinLabour.GOBLIN_SKIN),
+                java.util.Map.entry("MhMlcsMkM", GoblinLabour.RAW_GOBLIN_BLANK),
+                java.util.Map.entry("MhMsclMkM", GoblinLabour.RAW_GOBLIN_BLANK), // mirrored
+                java.util.Map.entry("h...c...t", GoblinLabour.GOBLIN_STAFF),
+                java.util.Map.entry("..h.c.t..", GoblinLabour.GOBLIN_STAFF), // mirrored
+                java.util.Map.entry("DrDg.gggg", GoblinLabour.GOBLIN_RING),
+                java.util.Map.entry(".M.MCM.M.", GoblinLabour.GOBLIN_CHEST_ITEM),
+                java.util.Map.entry("FFF......", net.minecraft.world.item.Items.AIR)); // three flesh are no meat pack
+        int ok = 0;
+        for (java.util.Map.Entry<String, net.minecraft.world.item.Item> step : tree) {
+            java.util.List<ItemStack> grid = new java.util.ArrayList<>();
+            for (char c : step.getKey().toCharArray()) grid.add(c == '.' ? ItemStack.EMPTY : new ItemStack(key.get(c)));
+            net.minecraft.world.item.crafting.CraftingInput input = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, grid);
+            var recipe = level.getServer().getRecipeManager()
+                    .getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level);
+            ItemStack result = recipe.map(holder -> holder.value().assemble(input)).orElse(ItemStack.EMPTY);
+            boolean good = step.getValue() == net.minecraft.world.item.Items.AIR ? result.isEmpty() : result.is(step.getValue());
+            if (good && step.getKey().contains("O")) { // the honey bottles must leave their glass bottles
+                long bottles = recipe.orElseThrow().value().getRemainingItems(input).stream()
+                        .filter(left -> left.is(net.minecraft.world.item.Items.GLASS_BOTTLE)).count();
+                good = bottles == 4;
+            }
+            if (good) ok++;
+            else wrong.add(step.getKey() + "=" + stackText(result));
+        }
+        net.minecraft.world.item.crafting.SingleRecipeInput raw =
+                new net.minecraft.world.item.crafting.SingleRecipeInput(new ItemStack(GoblinLabour.RAW_GOBLIN_BLANK));
+        for (var type : java.util.List.of(net.minecraft.world.item.crafting.RecipeType.SMELTING,
+                net.minecraft.world.item.crafting.RecipeType.SMOKING)) {
+            ItemStack baked = level.getServer().getRecipeManager().getRecipeFor(type, raw, level)
+                    .map(holder -> holder.value().assemble(raw)).orElse(ItemStack.EMPTY);
+            if (baked.is(GoblinLabour.GOBLIN_BLANK)) ok++;
+            else wrong.add(type + " raw_goblin_blank=" + stackText(baked));
+        }
+        return ok;
     }
 
     private static ItemStack craft(ServerLevel level, java.util.List<ItemStack> row) {

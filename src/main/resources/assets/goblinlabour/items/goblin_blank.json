@@ -1,6 +1,18 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "goblinlabour:item/goblin_blank"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": ["firstperson_righthand", "firstperson_lefthand", "thirdperson_righthand", "thirdperson_lefthand"],
+        "model": { "type": "minecraft:model", "model": "goblinlabour:item/goblin_blank_awake" }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "property": "goblinlabour:hovered",
+      "on_true": { "type": "minecraft:model", "model": "goblinlabour:item/goblin_blank_awake" },
+      "on_false": { "type": "minecraft:model", "model": "goblinlabour:item/goblin_blank" }
+    }
   }
 }

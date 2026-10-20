@@ -3,6 +3,6 @@
   "category": "misc",
   "experience": 0.35,
   "cookingtime": 200,
-  "ingredient": "goblinlabour:goblin_meat_pack",
+  "ingredient": "goblinlabour:raw_goblin_blank",
   "result": { "id": "goblinlabour:goblin_blank" }
 }
