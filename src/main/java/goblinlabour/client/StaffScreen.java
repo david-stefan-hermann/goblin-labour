@@ -10,7 +10,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
@@ -57,7 +56,7 @@ public class StaffScreen extends AbstractContainerScreen<StaffMenu> {
             stairsButton = addRenderableWidget(GoblinUi.button(Component.empty(), b -> {
                 stairs = !stairs;
                 refresh();
-            }, x + 96, topPos + ROW1, 64, 14, Component.translatable("gui.goblinlabour.stairs.tooltip")));
+            }, x + 96, topPos + ROW1, 80, 14, Component.translatable("gui.goblinlabour.stairs.tooltip")));
             targetBox = new EditBox(font, x + 60, topPos + ROW2, 40, 14, Component.translatable("gui.goblinlabour.staff.target"));
             targetBox.setMaxLength(5);
             targetBox.setValue(Integer.toString(targetY));
@@ -75,7 +74,7 @@ public class StaffScreen extends AbstractContainerScreen<StaffMenu> {
             presetButton = addRenderableWidget(GoblinUi.button(presetLabel, b -> {
                 targetY = up ? Math.max(data.surfaceY(), data.pos().getY()) : data.minY();
                 targetBox.setValue(Integer.toString(targetY));
-            }, x + 104, topPos + ROW2, 56, 14, Component.translatable(up ? "gui.goblinlabour.staff.surface.tooltip" : "gui.goblinlabour.staff.bedrock.tooltip")));
+            }, x + 104, topPos + ROW2, 72, 14, Component.translatable(up ? "gui.goblinlabour.staff.surface.tooltip" : "gui.goblinlabour.staff.bedrock.tooltip")));
         } else {
             Component heightTip = Component.translatable("gui.goblinlabour.staff.height.tooltip");
             Component lengthTip = Component.translatable("gui.goblinlabour.length.tooltip");
@@ -86,23 +85,23 @@ public class StaffScreen extends AbstractContainerScreen<StaffMenu> {
         }
 
         addRenderableWidget(GoblinUi.button(Component.translatable("gui.goblinlabour.staff.start"), b -> start(),
-                x, topPos + START_Y, 160, 20, Component.translatable("gui.goblinlabour.staff.start.tooltip")));
+                x, topPos + START_Y, 176, 20, Component.translatable("gui.goblinlabour.staff.start.tooltip")));
         refresh();
     }
 
     private void changeWidth(int delta) {
-        if (data.kind().isShaft()) width_ = Mth.clamp(width_ + delta * 2, 1, 5);
-        else width_ = Mth.clamp(width_ + delta, 1, 5);
+        if (data.kind().isShaft()) width_ = Math.clamp(width_ + delta * 2, 1, 5);
+        else width_ = Math.clamp(width_ + delta, 1, 5);
         refresh();
     }
 
     private void changeHeight(int delta) {
-        height_ = Mth.clamp(height_ + delta, 1, 5);
+        height_ = Math.clamp(height_ + delta, 1, 5);
         refresh();
     }
 
     private void changeLength(int delta) {
-        length_ = Mth.clamp(length_ + delta, 4, 96);
+        length_ = Math.clamp(length_ + delta, 4, 96);
         refresh();
     }
 
@@ -128,13 +127,13 @@ public class StaffScreen extends AbstractContainerScreen<StaffMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         GoblinUi.drawPanel(graphics, leftPos, topPos, StaffMenu.WIDTH, StaffMenu.HEIGHT);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(font, title, titleLabelX, titleLabelY, GoblinUi.LABEL, false);
         graphics.text(font, Component.translatable("gui.goblinlabour.staff.goblins", data.selectedGoblins(),
                 data.pos().getX(), data.pos().getY(), data.pos().getZ()), 8, 18, GoblinUi.LABEL_SOFT, false);

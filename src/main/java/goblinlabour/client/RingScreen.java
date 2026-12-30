@@ -38,8 +38,9 @@ public class RingScreen extends AbstractContainerScreen<RingMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
         GoblinUi.drawPanel(graphics, leftPos, topPos, RingMenu.WIDTH, RingMenu.HEIGHT);
         int sideX = leftPos + RingMenu.SIDE_X;
         GoblinUi.drawPanel(graphics, sideX, topPos, RingMenu.SIDE_WIDTH, RingMenu.SIDE_HEIGHT);
@@ -75,7 +76,7 @@ public class RingScreen extends AbstractContainerScreen<RingMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(font, title, titleLabelX, titleLabelY, GoblinUi.LABEL, false);
         graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, GoblinUi.LABEL, false);
         graphics.text(font, Component.translatable("gui.goblinlabour.ring_books"), RingMenu.SIDE_X + 7, RingMenu.BOOKS_Y - 11,
@@ -84,9 +85,9 @@ public class RingScreen extends AbstractContainerScreen<RingMenu> {
 
     /** The side panel is part of the screen: a click there is not a click outside that throws the carried stack. */
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
-        boolean inSide = mouseX >= left + RingMenu.SIDE_X && mouseX < left + RingMenu.SIDE_X + RingMenu.SIDE_WIDTH
-                && mouseY >= top && mouseY < top + RingMenu.SIDE_HEIGHT;
-        return !inSide && super.hasClickedOutside(mouseX, mouseY, left, top);
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        boolean inSide = mouseX >= leftPos + RingMenu.SIDE_X && mouseX < leftPos + RingMenu.SIDE_X + RingMenu.SIDE_WIDTH
+                && mouseY >= topPos && mouseY < topPos + RingMenu.SIDE_HEIGHT;
+        return !inSide && super.hasClickedOutside(mouseX, mouseY);
     }
 }

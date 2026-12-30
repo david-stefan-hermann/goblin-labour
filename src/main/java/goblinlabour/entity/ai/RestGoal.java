@@ -263,8 +263,8 @@ public class RestGoal extends Goal {
         RandomSource random = goblin.getRandom();
         BlockPos here = goblin.blockPosition();
         for (int i = 0; i < 10; i++) {
-            int x = Mth.clamp(here.getX() + random.nextInt(-STROLL_MAX_DIST, STROLL_MAX_DIST + 1), flat.minX(), flat.maxX());
-            int z = Mth.clamp(here.getZ() + random.nextInt(-STROLL_MAX_DIST, STROLL_MAX_DIST + 1), flat.minZ(), flat.maxZ());
+            int x = Math.clamp(here.getX() + random.nextInt(-STROLL_MAX_DIST, STROLL_MAX_DIST + 1), flat.minX(), flat.maxX());
+            int z = Math.clamp(here.getZ() + random.nextInt(-STROLL_MAX_DIST, STROLL_MAX_DIST + 1), flat.minZ(), flat.maxZ());
             int dx = x - here.getX(), dz = z - here.getZ();
             if (dx * dx + dz * dz < STROLL_MIN_DIST * STROLL_MIN_DIST) continue;
             BlockPos spot = standableIn(level, flat, x, z, here.getY() + 2, here.getY() - 2);

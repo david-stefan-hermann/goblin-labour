@@ -117,12 +117,12 @@ public final class GoblinUi {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             int x0 = getX();
             int y0 = getY();
             int x1 = x0 + getWidth();
             int y1 = y0 + getHeight();
-            int fill = !active ? BUTTON_OFF : isHoveredOrFocused() ? BUTTON_HOVER : BUTTON;
+            int fill = !active ? BUTTON_OFF : isHighlighted() ? BUTTON_HOVER : BUTTON;
             graphics.fill(x0, y0, x1, y1, BUTTON_EDGE);
             graphics.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, fill);
             if (active) graphics.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 2, BUTTON_LIGHT);

@@ -55,7 +55,10 @@ sleep 20
 for _ in $(seq 1 100); do grep -q 'RCON running\|EXIT=' run/runServer.out 2>/dev/null && break; sleep 3; done
 if grep -q 'EXIT=' run/runServer.out; then echo "server did not start"; tail -40 run/runServer.out; exit 1; fi
 
-rcon "forceload add 0 0 270 270" "time set day" "weather clear" > /dev/null
+# two calls: forceload takes at most 256 chunks at once, and generating them outlasts the RCON client's timeout
+rcon "forceload add 0 0 270 140" > /dev/null 2>&1; sleep 10
+rcon "forceload add 0 141 270 270" > /dev/null 2>&1; sleep 10
+rcon "time set day" "weather clear" > /dev/null
 # display beds of the screenshot scenes (x/z 40..49) would merge their homes with A's and protect the shaft
 rcon "fill 36 -60 36 52 -60 52 air replace goblinlabour:goblin_straw_bed" > /dev/null
 # beds first (a bed respawns its goblin 5 s after a kill), then goblins and items, then a clean slate per area

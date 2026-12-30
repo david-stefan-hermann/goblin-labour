@@ -49,7 +49,7 @@ public class RingMenu extends AbstractContainerMenu {
         this.ringId = ringId;
         for (int row = 0; row < ROWS; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(ring, row * 9 + col, 8 + col * 18, LOOT_Y + row * 18));
+                addSlot(new Slot(ring, row * 9 + col, 8 + col * 18, LOOT_Y + row * 18, Slot.Section.CONTAINER));
             }
         }
         for (int i = 0; i < RingBooks.SIZE; i++) {
@@ -57,11 +57,11 @@ public class RingMenu extends AbstractContainerMenu {
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, 9 + row * 9 + col, 8 + col * 18, PLAYER_Y + row * 18));
+                addSlot(new Slot(playerInventory, 9 + row * 9 + col, 8 + col * 18, PLAYER_Y + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, HOTBAR_Y));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, HOTBAR_Y, Slot.Section.HOTBAR));
         }
     }
 
@@ -143,7 +143,7 @@ public class RingMenu extends AbstractContainerMenu {
     /** Takes one enchanted book. */
     private static final class BookSlot extends Slot {
         BookSlot(Container container, int index, int x, int y) {
-            super(container, index, x, y);
+            super(container, index, x, y, Section.EQUIPMENT);
         }
 
         @Override

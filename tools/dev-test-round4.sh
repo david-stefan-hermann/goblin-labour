@@ -37,6 +37,10 @@ count_scaffold() { # count_scaffold x1 x2 y1 y2 z1 z2
   done; done; done
   rcon "${cmds[@]}" | grep -c "Test passed"
 }
+gametime() { rcon "time query gametime" | grep -v '^>' | grep -o '[0-9]\+' | tail -1; }
+wait_ticks() { # wait_ticks <game time>: the scaffold lifetime counts ticks, a busy machine runs fewer than 20 a second
+  while [ "$(gametime)" -lt "$1" ]; do sleep 1; done
+}
 in_box() { # in_box <name> x y z dx dy dz
   echo "execute if entity @e[type=goblinlabour:goblin,name=$1,x=$2,y=$3,z=$4,dx=$5,dy=$6,dz=$7]"
 }
@@ -66,8 +70,7 @@ rcon "tp @e[type=goblinlabour:goblin,name=Pitty] 314.5 -60 300.5" > /dev/null
 S="345 -51 350"
 rcon "fill 338 -60 340 372 -52 360 stone" "setblock $S goblinlabour:goblin_straw_bed[facing=east]" > /dev/null
 sleep 1
-rcon "goblinlabour spawn $S Digger" "goblinlabour tool $S 0 minecraft:iron_pickaxe" > /dev/null
-out=$(rcon "goblinlabour dig $S down 360 -52 350 3 -60 false"); check "S dig order without stairs" "Order for Digger" "$out"
+rcon "goblinlabour spawn $S Digger" "goblinlabour tool $S 0 minecraft:iron_pickaxe" > /dev/null # its order comes last, see below
 
 # ---- C: collect (bed 400,-60,400, goblin chest in the flat, two items in the radius, one outside) ----
 C="400 -60 400"
@@ -99,7 +102,16 @@ rcon "tp @e[type=goblinlabour:goblin,name=Second] 313.5 -60 301.5" > /dev/null
 out=$(wait_cmd 120 "$(in_box Second 295 -56 315 10 4 10)"); check "Q climbed out as well" "Test passed" "$out"
 n2=$(count_scaffold 313 315 -60 -56 299 301)
 check_eq "Q reused the column (no new scaffold)" "$n1" "$n2"
-t_left=$(date +%s)
+t_left=$(gametime)
+
+# ---- scaffold lifetime: still there well before two minutes (2400 ticks), counted before the slow samples below ----
+wait_ticks $(( t_left + 900 ))
+n3=$(count_scaffold 313 315 -60 -55 299 301); echo "  L counted $(( $(gametime) - t_left )) ticks after the last climb"
+check_eq "L column still standing 45 s after the last touch" "$n1" "$n3"
+
+# ---- C: results, before the slow samples below as well (a loose item despawns after 6000 ticks) ----
+out=$(rcon "data get block 402 -60 400 Items"); check "C diamonds in the chest" "diamond" "$out"; check "C apples in the chest" "apple" "$out"
+out=$(rcon "execute if entity @e[type=item,x=419,y=-61,z=399,dx=2,dy=2,dz=2]"); check "C item outside the radius untouched" "Test passed" "$out"
 
 # ---- W: pauses between walks (sampled once a second) ----
 still=0; moving=0; last=""
@@ -110,23 +122,17 @@ for _ in $(seq 1 60); do
   fi
   last="$p"; sleep 1
 done
-echo "  W samples: still=$still moving=$moving"
+echo "  W samples: still=$still moving=$moving, $(( $(gametime) - t_left )) ticks after the last climb"
 if [ "$still" -ge 15 ] && [ "$moving" -ge 3 ]; then echo "PASS W strolls with pauses"; pass=$((pass+1)); else echo "FAIL W stroll: still=$still moving=$moving"; fail=$((fail+1)); fi
 
-out=$(rcon "data get block 402 -60 400 Items"); check "C diamonds in the chest" "diamond" "$out"; check "C apples in the chest" "apple" "$out"
-out=$(rcon "execute if entity @e[type=item,x=419,y=-61,z=399,dx=2,dy=2,dz=2]"); check "C item outside the radius untouched" "Test passed" "$out"
-
-# ---- scaffold lifetime: still there before two minutes, gone after ----
-sleep $(( 45 - ($(date +%s) - t_left) > 0 ? 45 - ($(date +%s) - t_left) : 0 ))
-n3=$(count_scaffold 313 315 -60 -55 299 301); check_eq "L column still standing 45 s after the last touch" "$n1" "$n3"
-
+# ---- S: the shaft; its column is counted as soon as the digger is home (it vanishes two minutes later) ----
+out=$(rcon "goblinlabour dig $S down 360 -52 350 3 -60 false"); check "S dig order without stairs" "Order for Digger" "$out"
 out=$(wait_status "$S" 300 "job: Rest"); check "S shaft finished" "job: Rest" "$out"
 out=$(wait_cmd 150 "$(in_box Digger 340 -51 345 10 4 10)"); check "S climbed out of the shaft and went home" "Test passed" "$out"
 n4=$(count_scaffold 359 361 -60 -52 349 351); echo "  S scaffold blocks in the shaft: $n4"
 if [ "$n4" -ge 6 ]; then echo "PASS S climbed on scaffold"; pass=$((pass+1)); else echo "FAIL S scaffold in shaft: $n4"; fail=$((fail+1)); fi
 
-wait_left=$(( 135 - ($(date +%s) - t_left) ))
-[ "$wait_left" -gt 0 ] && sleep "$wait_left"
+wait_ticks $(( t_left + 2700 ))
 n5=$(count_scaffold 313 315 -60 -55 299 301); check_eq "L column gone after two minutes without a goblin" "0" "$n5"
 
 echo "RESULT pass=$pass fail=$fail"

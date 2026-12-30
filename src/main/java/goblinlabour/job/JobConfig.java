@@ -3,7 +3,6 @@ package goblinlabour.job;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 
 /**
  * Job settings stored on the bed. {@code width} is the shaft/tunnel width, {@code length} the tunnel length or
@@ -27,8 +26,8 @@ public record JobConfig(Job job, int width, int length, boolean stairs, Directio
     ).apply(instance, JobConfig::new));
 
     public JobConfig {
-        width = Mth.clamp(width, MIN_WIDTH, MAX_WIDTH);
-        length = Mth.clamp(length, MIN_LENGTH, MAX_LENGTH);
+        width = Math.clamp(width, MIN_WIDTH, MAX_WIDTH);
+        length = Math.clamp(length, MIN_LENGTH, MAX_LENGTH);
         if (direction.getAxis().isVertical()) direction = Direction.NORTH;
         if (job == Job.MINE_DOWN && width % 2 == 0) width = Math.min(MAX_WIDTH, width + 1); // shafts are centred on the marker
     }

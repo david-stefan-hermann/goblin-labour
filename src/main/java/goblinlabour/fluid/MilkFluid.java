@@ -2,8 +2,7 @@ package goblinlabour.fluid;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
+import net.minecraft.references.ItemIds;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
@@ -21,13 +20,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * A milk bucket is its bucket, so an empty bucket filled through the transfer API becomes one.
  */
 public class MilkFluid extends Fluid {
-    @Override
-    public Item getBucket() {
-        return Items.MILK_BUCKET;
+    public MilkFluid() {
+        super(Fluid.Properties.of().bucketItem(ItemIds.MILK_BUCKET).explosionResistance(100.0f));
     }
 
     @Override
-    protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluid, Direction direction) {
+    protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, FluidState other, Direction direction) {
         return true;
     }
 
@@ -39,11 +37,6 @@ public class MilkFluid extends Fluid {
     @Override
     public int getTickDelay(LevelReader level) {
         return 5;
-    }
-
-    @Override
-    protected float getExplosionResistance() {
-        return 100.0f;
     }
 
     @Override
@@ -64,6 +57,11 @@ public class MilkFluid extends Fluid {
     @Override
     public boolean isSource(FluidState state) {
         return true;
+    }
+
+    @Override
+    public boolean isFalling(FluidState state) {
+        return false;
     }
 
     @Override

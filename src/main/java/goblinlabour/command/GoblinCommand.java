@@ -2,10 +2,6 @@ package goblinlabour.command;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import goblinlabour.GoblinLabour;
 import goblinlabour.GoblinNames;
 import goblinlabour.block.GoblinBedBlockEntity;
@@ -21,10 +17,14 @@ import goblinlabour.ring.RingInventory;
 import goblinlabour.staff.StaffSelection;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.FakePlayer;
-import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.arguments.item.ItemArgument;
@@ -34,8 +34,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permission.HasCommandLevel;
-import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.util.Mth;
@@ -76,18 +74,18 @@ public final class GoblinCommand {
     }
 
     public static void init() {
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> register(dispatcher, registryAccess));
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> register(dispatcher));
     }
 
-    private static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
+    private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("goblinlabour")
-                .requires(source -> source.permissions().hasPermission(new HasCommandLevel(PermissionLevel.GAMEMASTERS)))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("spawn")
                         .then(Commands.argument("bed", BlockPosArgument.blockPos())
                                 .executes(ctx -> spawn(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "bed"), null))
-                                .then(Commands.argument("name", StringArgumentType.word())
+                                .then(Commands.argument("name", StringArgument.word())
                                         .executes(ctx -> spawn(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "bed"),
-                                                StringArgumentType.getString(ctx, "name"))))))
+                                                StringArgument.getString(ctx, "name"))))))
                 .then(Commands.literal("columns")
                         .then(Commands.argument("bed", BlockPosArgument.blockPos())
                                 .then(Commands.argument("target", BlockPosArgument.blockPos())
@@ -98,29 +96,29 @@ public final class GoblinCommand {
                                 .executes(ctx -> status(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "bed")))))
                 .then(Commands.literal("job")
                         .then(Commands.argument("bed", BlockPosArgument.blockPos())
-                                .then(Commands.argument("job", StringArgumentType.word())
+                                .then(Commands.argument("job", StringArgument.word())
                                         .executes(ctx -> job(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "bed"),
-                                                StringArgumentType.getString(ctx, "job"), -1))
-                                        .then(Commands.argument("radius", IntegerArgumentType.integer(4, 64))
+                                                StringArgument.getString(ctx, "job"), -1))
+                                        .then(Commands.argument("radius", IntegerArgument.integer(4, 64))
                                                 .executes(ctx -> job(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "bed"),
-                                                        StringArgumentType.getString(ctx, "job"), IntegerArgumentType.getInteger(ctx, "radius")))))))
+                                                        StringArgument.getString(ctx, "job"), IntegerArgument.getInteger(ctx, "radius")))))))
                 .then(Commands.literal("place")
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                .then(Commands.argument("item", ItemArgument.item(context))
-                                        .then(Commands.argument("yaw", FloatArgumentType.floatArg(-180.0f, 360.0f))
+                                .then(Commands.argument("item", ItemArgument.item())
+                                        .then(Commands.argument("yaw", FloatArgument.floatArg(-180.0f, 360.0f))
                                                 .executes(ctx -> place(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos"),
-                                                        ItemArgument.getItem(ctx, "item").createItemStack(1), FloatArgumentType.getFloat(ctx, "yaw")))))))
+                                                        ItemArgument.getItem(ctx, "item").createItemStack(1), FloatArgument.getFloat(ctx, "yaw")))))))
                 .then(Commands.literal("churn")
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(ctx -> churn(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos"), -1))
                                 .then(Commands.literal("placedrop")
                                         .executes(ctx -> churnPlaceDrop(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos"), 0.0f))
-                                        .then(Commands.argument("yaw", FloatArgumentType.floatArg(-180.0f, 360.0f))
+                                        .then(Commands.argument("yaw", FloatArgument.floatArg(-180.0f, 360.0f))
                                                 .executes(ctx -> churnPlaceDrop(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos"),
-                                                        FloatArgumentType.getFloat(ctx, "yaw")))))
-                                .then(Commands.argument("milk", IntegerArgumentType.integer(0, goblinlabour.block.MilkChurnBlockEntity.CAPACITY))
+                                                        FloatArgument.getFloat(ctx, "yaw")))))
+                                .then(Commands.argument("milk", IntegerArgument.integer(0, goblinlabour.block.MilkChurnBlockEntity.CAPACITY))
                                         .executes(ctx -> churn(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos"),
-                                                IntegerArgumentType.getInteger(ctx, "milk"))))))
+                                                IntegerArgument.getInteger(ctx, "milk"))))))
                 .then(Commands.literal("chest")
                         .then(Commands.argument("bed", BlockPosArgument.blockPos())
                                 .then(Commands.literal("clear")
@@ -130,115 +128,115 @@ public final class GoblinCommand {
                                                 BlockPosArgument.getLoadedBlockPos(ctx, "pos"))))))
                 .then(Commands.literal("replant")
                         .then(Commands.argument("bed", BlockPosArgument.blockPos())
-                                .then(Commands.argument("on", BoolArgumentType.bool())
+                                .then(Commands.argument("on", BooleanArgument.bool())
                                         .executes(ctx -> replant(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "bed"),
-                                                BoolArgumentType.getBool(ctx, "on"))))))
+                                                BooleanArgument.getBool(ctx, "on"))))))
                 .then(Commands.literal("dig")
                         .then(Commands.argument("bed", BlockPosArgument.blockPos())
-                                .then(Commands.argument("kind", StringArgumentType.word())
+                                .then(Commands.argument("kind", StringArgument.word())
                                         .then(Commands.argument("origin", BlockPosArgument.blockPos())
-                                                .then(Commands.argument("width", IntegerArgumentType.integer(1, 5))
-                                                        .then(Commands.argument("targetY", IntegerArgumentType.integer(-64, 320))
-                                                                .then(Commands.argument("stairs", BoolArgumentType.bool())
+                                                .then(Commands.argument("width", IntegerArgument.integer(1, 5))
+                                                        .then(Commands.argument("targetY", IntegerArgument.integer(-64, 320))
+                                                                .then(Commands.argument("stairs", BooleanArgument.bool())
                                                                         .executes(ctx -> dig(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "bed"),
-                                                                                StringArgumentType.getString(ctx, "kind"),
+                                                                                StringArgument.getString(ctx, "kind"),
                                                                                 BlockPosArgument.getLoadedBlockPos(ctx, "origin"),
-                                                                                IntegerArgumentType.getInteger(ctx, "width"),
-                                                                                IntegerArgumentType.getInteger(ctx, "targetY"),
-                                                                                BoolArgumentType.getBool(ctx, "stairs"))))))))))
+                                                                                IntegerArgument.getInteger(ctx, "width"),
+                                                                                IntegerArgument.getInteger(ctx, "targetY"),
+                                                                                BooleanArgument.getBool(ctx, "stairs"))))))))))
                 .then(Commands.literal("tunnel")
                         .then(Commands.argument("bed", BlockPosArgument.blockPos())
                                 .then(Commands.argument("origin", BlockPosArgument.blockPos())
-                                        .then(Commands.argument("direction", StringArgumentType.word())
-                                                .then(Commands.argument("width", IntegerArgumentType.integer(1, 5))
-                                                        .then(Commands.argument("height", IntegerArgumentType.integer(1, 5))
-                                                                .then(Commands.argument("length", IntegerArgumentType.integer(4, 96))
+                                        .then(Commands.argument("direction", StringArgument.word())
+                                                .then(Commands.argument("width", IntegerArgument.integer(1, 5))
+                                                        .then(Commands.argument("height", IntegerArgument.integer(1, 5))
+                                                                .then(Commands.argument("length", IntegerArgument.integer(4, 96))
                                                                         .executes(ctx -> tunnel(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "bed"),
                                                                                 BlockPosArgument.getLoadedBlockPos(ctx, "origin"),
-                                                                                StringArgumentType.getString(ctx, "direction"),
-                                                                                IntegerArgumentType.getInteger(ctx, "width"),
-                                                                                IntegerArgumentType.getInteger(ctx, "height"),
-                                                                                IntegerArgumentType.getInteger(ctx, "length"))))))))))
+                                                                                StringArgument.getString(ctx, "direction"),
+                                                                                IntegerArgument.getInteger(ctx, "width"),
+                                                                                IntegerArgument.getInteger(ctx, "height"),
+                                                                                IntegerArgument.getInteger(ctx, "length"))))))))))
                 .then(Commands.literal("lid")
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                .then(Commands.argument("open", BoolArgumentType.bool())
+                                .then(Commands.argument("open", BooleanArgument.bool())
                                         .executes(ctx -> lid(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos"),
-                                                BoolArgumentType.getBool(ctx, "open"))))))
+                                                BooleanArgument.getBool(ctx, "open"))))))
                 .then(Commands.literal("ring")
                         .then(Commands.literal("start")
                                 .then(Commands.argument("pos", Vec3Argument.vec3())
-                                        .then(Commands.argument("yaw", FloatArgumentType.floatArg(-360.0f, 360.0f))
+                                        .then(Commands.argument("yaw", FloatArgument.floatArg(-360.0f, 360.0f))
                                                 .executes(ctx -> ringPlace(ctx.getSource(), Vec3Argument.getVec3(ctx, "pos"),
-                                                        FloatArgumentType.getFloat(ctx, "yaw"), true)))))
+                                                        FloatArgument.getFloat(ctx, "yaw"), true)))))
                         .then(Commands.literal("move")
                                 .then(Commands.argument("pos", Vec3Argument.vec3())
-                                        .then(Commands.argument("yaw", FloatArgumentType.floatArg(-360.0f, 360.0f))
+                                        .then(Commands.argument("yaw", FloatArgument.floatArg(-360.0f, 360.0f))
                                                 .executes(ctx -> ringPlace(ctx.getSource(), Vec3Argument.getVec3(ctx, "pos"),
-                                                        FloatArgumentType.getFloat(ctx, "yaw"), false)))))
+                                                        FloatArgument.getFloat(ctx, "yaw"), false)))))
                         .then(Commands.literal("toggle").executes(ctx -> ringToggle(ctx.getSource())))
                         .then(Commands.literal("status").executes(ctx -> ringStatus(ctx.getSource())))
                         .then(Commands.literal("select").executes(ctx -> ringSelect(ctx.getSource())))
                         .then(Commands.literal("deselect").executes(ctx -> ringDeselect(ctx.getSource())))
                         .then(Commands.literal("book")
-                                .then(Commands.argument("enchantment", ResourceArgument.resource(context, Registries.ENCHANTMENT))
-                                        .then(Commands.argument("level", IntegerArgumentType.integer(1, 255))
+                                .then(Commands.argument("enchantment", ResourceArgument.resource(Registries.ENCHANTMENT))
+                                        .then(Commands.argument("level", IntegerArgument.integer(1, 255))
                                                 .executes(ctx -> ringBook(ctx.getSource(), ResourceArgument.getEnchantment(ctx, "enchantment"),
-                                                        IntegerArgumentType.getInteger(ctx, "level"))))))
+                                                        IntegerArgument.getInteger(ctx, "level"))))))
                         .then(Commands.literal("assist")
                                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                         .executes(ctx -> ringAssist(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos")))))
                         .then(Commands.literal("tunnel")
                                 .then(Commands.argument("origin", BlockPosArgument.blockPos())
-                                        .then(Commands.argument("direction", StringArgumentType.word())
-                                                .then(Commands.argument("width", IntegerArgumentType.integer(1, 5))
-                                                        .then(Commands.argument("height", IntegerArgumentType.integer(1, 5))
-                                                                .then(Commands.argument("length", IntegerArgumentType.integer(4, 96))
+                                        .then(Commands.argument("direction", StringArgument.word())
+                                                .then(Commands.argument("width", IntegerArgument.integer(1, 5))
+                                                        .then(Commands.argument("height", IntegerArgument.integer(1, 5))
+                                                                .then(Commands.argument("length", IntegerArgument.integer(4, 96))
                                                                         .executes(ctx -> ringTunnel(ctx.getSource(),
                                                                                 BlockPosArgument.getLoadedBlockPos(ctx, "origin"),
-                                                                                StringArgumentType.getString(ctx, "direction"),
-                                                                                IntegerArgumentType.getInteger(ctx, "width"),
-                                                                                IntegerArgumentType.getInteger(ctx, "height"),
-                                                                                IntegerArgumentType.getInteger(ctx, "length")))))))))
+                                                                                StringArgument.getString(ctx, "direction"),
+                                                                                IntegerArgument.getInteger(ctx, "width"),
+                                                                                IntegerArgument.getInteger(ctx, "height"),
+                                                                                IntegerArgument.getInteger(ctx, "length")))))))))
                         .then(Commands.literal("chest")
                                 .then(Commands.literal("clear").executes(ctx -> ringChest(ctx.getSource(), null)))
                                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                         .executes(ctx -> ringChest(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos")))))
                         .then(Commands.literal("digup")
                                 .then(Commands.argument("origin", BlockPosArgument.blockPos())
-                                        .then(Commands.argument("width", IntegerArgumentType.integer(1, 5))
-                                                .then(Commands.argument("targetY", IntegerArgumentType.integer(-64, 320))
+                                        .then(Commands.argument("width", IntegerArgument.integer(1, 5))
+                                                .then(Commands.argument("targetY", IntegerArgument.integer(-64, 320))
                                                         .executes(ctx -> ringDigUp(ctx.getSource(),
                                                                 BlockPosArgument.getLoadedBlockPos(ctx, "origin"),
-                                                                IntegerArgumentType.getInteger(ctx, "width"),
-                                                                IntegerArgumentType.getInteger(ctx, "targetY")))))))
+                                                                IntegerArgument.getInteger(ctx, "width"),
+                                                                IntegerArgument.getInteger(ctx, "targetY")))))))
                         .then(Commands.literal("empty").executes(ctx -> ringEmpty(ctx.getSource())))
                         .then(Commands.literal("give")
-                                .then(Commands.argument("item", ItemArgument.item(context))
-                                        .then(Commands.argument("count", IntegerArgumentType.integer(1, RingInventory.SIZE * 64))
+                                .then(Commands.argument("item", ItemArgument.item())
+                                        .then(Commands.argument("count", IntegerArgument.integer(1, RingInventory.SIZE * 64))
                                                 .executes(ctx -> ringGive(ctx.getSource(), ItemArgument.getItem(ctx, "item").createItemStack(1),
-                                                        IntegerArgumentType.getInteger(ctx, "count"))))))
+                                                        IntegerArgument.getInteger(ctx, "count"))))))
                         .then(Commands.literal("drop")
-                                .then(Commands.argument("item", ItemArgument.item(context))
+                                .then(Commands.argument("item", ItemArgument.item())
                                         .executes(ctx -> ringDrop(ctx.getSource(), ItemArgument.getItem(ctx, "item").createItemStack(1)))))
                         .then(Commands.literal("expire")
-                                .then(Commands.argument("seconds", IntegerArgumentType.integer(0, 3600))
-                                        .executes(ctx -> ringExpire(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds"))))))
+                                .then(Commands.argument("seconds", IntegerArgument.integer(0, 3600))
+                                        .executes(ctx -> ringExpire(ctx.getSource(), IntegerArgument.getInteger(ctx, "seconds"))))))
                 .then(Commands.literal("dyecheck").executes(ctx -> dyeCheck(ctx.getSource())))
                 .then(Commands.literal("tank")
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(ctx -> tank(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos"), -1))
-                                .then(Commands.argument("milk", IntegerArgumentType.integer(0, goblinlabour.block.MilkCanExpansionBlockEntity.CAPACITY))
+                                .then(Commands.argument("milk", IntegerArgument.integer(0, goblinlabour.block.MilkCanExpansionBlockEntity.CAPACITY))
                                         .executes(ctx -> tank(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos"),
-                                                IntegerArgumentType.getInteger(ctx, "milk"))))))
+                                                IntegerArgument.getInteger(ctx, "milk"))))))
                 .then(Commands.literal("pipe")
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                .then(Commands.argument("side", StringArgumentType.word())
-                                        .then(Commands.argument("mB", IntegerArgumentType.integer(-100_000, 100_000))
+                                .then(Commands.argument("side", StringArgument.word())
+                                        .then(Commands.argument("mB", IntegerArgument.integer(-100_000, 100_000))
                                                 .executes(ctx -> pipe(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos"),
-                                                        StringArgumentType.getString(ctx, "side"), IntegerArgumentType.getInteger(ctx, "mB")))))))
+                                                        StringArgument.getString(ctx, "side"), IntegerArgument.getInteger(ctx, "mB")))))))
                 .then(Commands.literal("fillstorage")
                         .then(Commands.argument("bed", BlockPosArgument.blockPos())
-                                .then(Commands.argument("item", ItemArgument.item(context))
+                                .then(Commands.argument("item", ItemArgument.item())
                                         .executes(ctx -> fill(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "bed"),
                                                 ItemArgument.getItem(ctx, "item").createItemStack(1))))))
                 .then(Commands.literal("emptystorage")
@@ -246,10 +244,10 @@ public final class GoblinCommand {
                                 .executes(ctx -> emptyStorage(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "bed")))))
                 .then(Commands.literal("tool")
                         .then(Commands.argument("bed", BlockPosArgument.blockPos())
-                                .then(Commands.argument("slot", IntegerArgumentType.integer(0, GoblinEntity.INVENTORY_SIZE - 1))
-                                        .then(Commands.argument("item", ItemArgument.item(context))
+                                .then(Commands.argument("slot", IntegerArgument.integer(0, GoblinEntity.INVENTORY_SIZE - 1))
+                                        .then(Commands.argument("item", ItemArgument.item())
                                                 .executes(ctx -> tool(ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "bed"),
-                                                        IntegerArgumentType.getInteger(ctx, "slot"),
+                                                        IntegerArgument.getInteger(ctx, "slot"),
                                                         ItemArgument.getItem(ctx, "item").createItemStack(1))))))));
     }
 

@@ -2,7 +2,7 @@
 
 <img src="src/main/resources/assets/goblinlabour/icon.png" alt="Goblin Labour logo: a green goblin face" width="128" align="right">
 
-Goblin workers for Minecraft 26.3 (Fabric). Put a **goblin** together from rotten flesh, bones and leather, give it a **Goblin Straw Bed** and
+Goblin workers for Minecraft 26.4.1 (Fabric). Put a **goblin** together from rotten flesh, bones and leather, give it a **Goblin Straw Bed** and
 some tools, and it chops, farms, collects and digs for you while you do something more interesting. Goblins unload
 into **Goblin Chests**, the **Goblin Staff** sends them to dig shafts and tunnels, the **Goblin Ring** calls a mining
 crew to your side, and the **Milk Can** takes what the farmers milk. Everything is in its own creative tab,
@@ -13,7 +13,7 @@ crew to your side, and the **Milk Can** takes what the farmers milk. Everything 
 ## Download
 
 Get `goblinlabour-<version>.jar` from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/goblin-labour) or the
-[GitHub releases](../../releases) and put it into `mods/` on the client and the server, next to Fabric API. Requires Minecraft 26.3, Fabric Loader 0.19.5+ and Java 25.
+[GitHub releases](../../releases) and put it into `mods/` on the client and the server, next to Fabric API. Requires Minecraft 26.4.1, Fabric Loader 0.20.1+ and Java 25.
 
 The mod is in early development and playable; there is no release yet, so until then build the jar yourself (see
 [Building](#building)). Furniture in the home that makes goblins better at their job is planned.

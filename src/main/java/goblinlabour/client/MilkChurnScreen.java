@@ -36,8 +36,9 @@ public class MilkChurnScreen extends AbstractContainerScreen<MilkChurnMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
         int[] runs = picture.runs;
         for (int i = 0; i < runs.length; i += 4) {
             graphics.fill(leftPos + runs[i + 1], topPos + runs[i], leftPos + runs[i + 2], topPos + runs[i] + 1, runs[i + 3]);
@@ -63,12 +64,12 @@ public class MilkChurnScreen extends AbstractContainerScreen<MilkChurnMenu> {
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
-        return !picture.covers((int) Math.floor(mouseX) - left, (int) Math.floor(mouseY) - top);
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        return !picture.covers((int) Math.floor(mouseX) - leftPos, (int) Math.floor(mouseY) - topPos);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, METAL.label(), false);
     }
 }

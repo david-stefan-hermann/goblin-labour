@@ -4,12 +4,12 @@ import com.mojang.serialization.MapCodec;
 import goblinlabour.GoblinLabour;
 import goblinlabour.mixin.AbstractContainerScreenAccessor;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -29,9 +29,9 @@ public record HoveredSlotProperty() implements ConditionalItemModelProperty {
                 || !(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen)) {
             return false;
         }
-        Slot slot = ((AbstractContainerScreenAccessor) screen).goblinlabour$hoveredSlot();
+        SlotWidget hovered = ((AbstractContainerScreenAccessor) screen).goblinlabour$hoveredSlot();
         // identity, not equality: only the hovered slot's own stack, not every equal stack on screen
-        return slot != null && slot.getItem() == stack;
+        return hovered != null && hovered.slot().getItem() == stack;
     }
 
     @Override

@@ -52,6 +52,8 @@ public final class Reach {
     @Nullable private BlockPos standSpot;
     /** The current job's {@link JobTask#standBounds}, set by {@link #moveTowards}. */
     @Nullable private BoundingBox bounds;
+    /** The last {@link #bounds} the goblin has worked in: it got in once, so it may be put back in (see {@link #chooseColumn}). */
+    @Nullable private BoundingBox enteredBounds;
     /** A lumberjack breaks the leaves in its way instead of giving up on a log it cannot walk to (see {@link LeafPath}). */
     private boolean clearsLeaves;
     /** The leaf block to break first, set when the way to the target leads through leaves. */
@@ -80,6 +82,12 @@ public final class Reach {
     @Nullable
     BlockPos climbColumn() {
         return climbColumn;
+    }
+
+    /** The column the goblin climbs for {@code target}; null when it was chosen for an earlier target. */
+    @Nullable
+    BlockPos climbColumn(BlockPos target) {
+        return target.equals(climbFor) ? climbColumn : null;
     }
 
     /** The leaf the last {@link #moveTowards} chose to break first, once; null when there is none. */
@@ -127,18 +135,24 @@ public final class Reach {
      */
     boolean moveTowards(ServerLevel level, BlockPos targetPos, Vec3 center, long now, @Nullable BoundingBox bounds) {
         this.bounds = bounds;
+        if (bounds != null && allowed(goblin.blockPosition())) enteredBounds = bounds;
         // only up on a scaffold column: standing on the rim of a hole (block position over the hole) is not "high"
         boolean high = Climber.isUp(level, goblin) && fallHeight(level) > SAFE_DROP;
         BlockPos spot = standSpot(level, targetPos, center);
         branch = "move" + (spot != null ? "-spot" : "") + (high ? "-high" : "");
-        if (spot == null && center.y - goblin.getEyeY() > CLIMB_MIN_DY) {
+        // kept inside its work area, a goblin without a stand spot takes a column for a lower target as well: from a
+        // stair step on one side of a wide shaft the far side is out of reach though it is hardly above the eyes
+        if (spot == null && (center.y - goblin.getEyeY() > CLIMB_MIN_DY || bounds != null && !high)) {
             if (!targetPos.equals(climbFor)) {
                 climbFor = targetPos;
                 climbColumn = chooseColumn(level, targetPos);
             }
             if (climbColumn == null) return clearWayOrGiveUp(level, targetPos, center, now);
             BlockPos feet = goblin.blockPosition();
-            if (feet.getX() == climbColumn.getX() && feet.getZ() == climbColumn.getZ()) {
+            // at the rim of a column top its middle can be over the next block: that is not the column it stands on
+            BlockPos under = high ? Climber.columnUnder(level, goblin) : null;
+            boolean onOther = under != null && (under.getX() != climbColumn.getX() || under.getZ() != climbColumn.getZ());
+            if (!onOther && feet.getX() == climbColumn.getX() && feet.getZ() == climbColumn.getZ() && feet.getY() < targetPos.getY()) {
                 if (goblin.climber().climb(level)) return true;
                 return giveUp(targetPos, now); // blocked above, or as high as a column goes, and still out of reach
             }
@@ -356,6 +370,9 @@ public final class Reach {
             if (pathChecks++ >= MAX_COLUMN_PATH_CHECKS) break;
             if (reachable(goblin.getNavigation(), foot)) return foot;
         }
+        // up in its shaft on a stair step the walk down has not been built for yet, or stepped off into a cave the shaft
+        // cuts into: it heads for the best column anyway and blinks to it when it finds no way
+        if (bounds != null && bounds.equals(enteredBounds) && !candidates.isEmpty() && feet.getY() > bounds.minY()) return candidates.getFirst().foot();
         return null;
     }
 

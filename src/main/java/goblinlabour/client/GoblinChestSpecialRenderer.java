@@ -25,8 +25,7 @@ import java.util.function.Consumer;
  * chest's sprite in the chest atlas ({@code texture}, one per colour; the glowing eye is the same for all).
  *
  * <p>Referenced from {@code assets/goblinlabour/items/goblin_chest.json} as
- * {@code {"type": "goblinlabour:goblin_chest"}}; the id is registered in
- * {@code goblinlabour.mixin.client.SpecialModelRenderersMixin}.
+ * {@code {"type": "goblinlabour:goblin_chest"}}; the id is registered in {@link GoblinLabourClient}.
  */
 public class GoblinChestSpecialRenderer implements NoDataSpecialModelRenderer {
     public static final Identifier ID = GoblinLabour.id("goblin_chest");

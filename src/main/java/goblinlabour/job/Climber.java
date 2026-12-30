@@ -7,7 +7,6 @@ import goblinlabour.home.HomeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -132,7 +131,7 @@ public final class Climber {
         BlockState scaffold = GoblinLabour.GOBLIN_SCAFFOLD.placementState(level, feet);
         if (scaffold == null) return false; // nothing below would hold it (vanilla stability rules)
         level.setBlock(feet, scaffold, 3);
-        level.playSound(null, feet, SoundEvents.SCAFFOLDING_PLACE, SoundSource.BLOCKS, 0.8f, 1.0f);
+        scaffold.getSounds(level).placeSound().ifPresent(sound -> level.playSound(null, feet, sound, SoundSource.BLOCKS, 0.8f, 1.0f));
         goblin.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
         goblin.getJumpControl().jump();
         return true;

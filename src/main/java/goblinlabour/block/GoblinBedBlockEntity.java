@@ -13,6 +13,7 @@ import goblinlabour.job.ChopJob;
 import goblinlabour.job.Job;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.UUIDUtil;
@@ -382,7 +383,7 @@ public class GoblinBedBlockEntity extends BlockEntity implements goblinlabour.jo
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return saveWithoutMetadata(registries);
     }
 

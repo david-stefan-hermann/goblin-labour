@@ -48,7 +48,7 @@ public class GoblinInventoryMenu extends AbstractContainerMenu {
             for (int col = 0; col < GoblinEntity.STORAGE_SIZE; col++) {
                 int index = GoblinEntity.HOTBAR_SIZE + row * GoblinEntity.STORAGE_SIZE + col;
                 int x = 8 + col * 18, y = STORAGE_Y + row * ROW;
-                addSlot(row == 0 ? new Slot(inventory, index, x, y) : new BackpackSlot(inventory, index, x, y, data.backpack()));
+                addSlot(row == 0 ? new Slot(inventory, index, x, y, Slot.Section.CONTAINER) : new BackpackSlot(inventory, index, x, y, data.backpack()));
             }
         }
         for (int col = 0; col < GoblinEntity.HOTBAR_SIZE; col++) {
@@ -56,11 +56,11 @@ public class GoblinInventoryMenu extends AbstractContainerMenu {
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, 9 + row * 9 + col, 8 + col * 18, playerY() + row * 18));
+                addSlot(new Slot(playerInventory, 9 + row * 9 + col, 8 + col * 18, playerY() + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, playerHotbarY()));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, playerHotbarY(), Slot.Section.HOTBAR));
         }
     }
 
@@ -127,7 +127,7 @@ public class GoblinInventoryMenu extends AbstractContainerMenu {
 
     private static final class ToolSlot extends Slot {
         ToolSlot(Container container, int index, int x, int y) {
-            super(container, index, x, y);
+            super(container, index, x, y, Section.CONTAINER);
         }
 
         @Override
@@ -141,7 +141,7 @@ public class GoblinInventoryMenu extends AbstractContainerMenu {
         private final boolean open;
 
         BackpackSlot(Container container, int index, int x, int y, boolean open) {
-            super(container, index, x, y);
+            super(container, index, x, y, Section.CONTAINER);
             this.open = open;
         }
 

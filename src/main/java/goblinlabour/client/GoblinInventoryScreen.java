@@ -31,8 +31,9 @@ public class GoblinInventoryScreen extends AbstractContainerScreen<GoblinInvento
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
         GoblinUi.drawPanel(graphics, leftPos, topPos, GoblinInventoryMenu.WIDTH, menu.height());
         GoblinUi.drawPanel(graphics, leftPos + GoblinInventoryMenu.SIDE_X, topPos, GoblinInventoryMenu.SIDE_WIDTH, GoblinInventoryMenu.SIDE_HEIGHT);
 
@@ -71,7 +72,7 @@ public class GoblinInventoryScreen extends AbstractContainerScreen<GoblinInvento
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(font, title, titleLabelX, titleLabelY, GoblinUi.LABEL, false);
         graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, GoblinUi.LABEL, false);
         graphics.text(font, Component.translatable("gui.goblinlabour.tools"), 8, menu.toolsY() - 11, GoblinUi.LABEL, false);

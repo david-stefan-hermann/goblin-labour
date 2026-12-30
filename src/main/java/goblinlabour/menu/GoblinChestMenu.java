@@ -43,7 +43,7 @@ public class GoblinChestMenu extends ChestMenu {
                 x = 8 + index % 9 * 18;
                 y = GoblinChestLayout.CHEST_FRAME_Y + 1 + index / 9 * 18;
             }
-            Slot moved = new Slot(slot.container, index, x, y);
+            Slot moved = new Slot(slot.container, index, x, y, slot.getSection());
             moved.index = i;
             slots.set(i, moved);
         }

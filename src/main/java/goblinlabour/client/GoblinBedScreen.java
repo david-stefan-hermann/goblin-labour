@@ -74,18 +74,18 @@ public class GoblinBedScreen extends AbstractContainerScreen<GoblinBedMenu> {
         collectButton.active = current != Job.COLLECT;
         radiusDown.active = menu.radius() > 4;
         radiusUp.active = menu.radius() < 64;
-        replantButton.visible = current == Job.CHOP;
+        replantButton.setVisible(current == Job.CHOP);
         replantButton.setMessage(Component.translatable(menu.replant() ? "gui.goblinlabour.replant.on" : "gui.goblinlabour.replant.off"));
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         GoblinUi.drawPanel(graphics, leftPos, topPos, GoblinBedMenu.WIDTH, GoblinBedMenu.HEIGHT);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(font, title, titleLabelX, titleLabelY, GoblinUi.LABEL, false);
         if (menu.hasGoblin()) { // an empty bed says nothing: the guide book tells how to fill it
             GoblinBedBlockEntity.Status status = menu.status();

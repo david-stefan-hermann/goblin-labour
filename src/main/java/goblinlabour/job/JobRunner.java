@@ -344,21 +344,8 @@ public final class JobRunner {
 
         Vec3 center = Vec3.atCenterOf(target);
         goblin.getLookControl().setLookAt(center);
-        double besideX = center.x - goblin.getX(), besideZ = center.z - goblin.getZ();
-        BlockPos feetPos = goblin.blockPosition();
-        BlockPos climbColumn = reach.climbColumn();
-        // still rising through the block: the target may already look in reach, but the climb is not finished
-        boolean rising = !goblin.onGround() && goblin.getDeltaMovement().y > 0.0 && center.y > goblin.getY();
-        if ((center.y - goblin.getEyeY() > 0.5 || rising) && besideX * besideX + besideZ * besideZ <= CLIMB_BESIDE_SQ
-                && climbColumn != null && feetPos.getX() == climbColumn.getX() && feetPos.getZ() == climbColumn.getZ()
-                && level.getBlockState(feetPos).is(GoblinLabour.GOBLIN_SCAFFOLD)) {
-            // half-way up a scaffold block of its column beside the target: finish the climb onto it before swinging,
-            // or the goblin bobs at the edge of its reach (rise, in reach, stop jumping, fall, out of reach, ...). On
-            // any other column it has to come down instead (moveTowards), or it climbs one it is being sent down.
-            // Climbing also keeps it in the middle of the column: off the middle its head catches on the target's block.
-            progress = 0.0f;
+        if (finishClimb(level, center)) {
             level.destroyBlockProgress(goblin.getId(), target, -1);
-            goblin.climber().climb(level);
             return;
         }
         // in reach is not enough: the goblin has to see the block (no reaching through stairs or round corners)
@@ -390,6 +377,28 @@ public final class JobRunner {
         if (!Climber.isUp(level, goblin)) Mining.placeTorchIfDark(level, goblin);
         target = null;
         progress = 0.0f;
+    }
+
+    /**
+     * Half-way up a scaffold block of its column beside the target: finish the climb onto it before breaking, placing
+     * or using anything, or the goblin bobs at the edge of its reach for good (rise, in reach, stop jumping, fall, out
+     * of reach, ...). On any other column it has to come down instead (moveTowards), or it climbs one it is being sent
+     * down. Climbing also keeps it in the middle of the column: off the middle its head catches on the target's block.
+     * True while it is still on the way up; the progress on the target starts over then.
+     */
+    private boolean finishClimb(ServerLevel level, Vec3 center) {
+        BlockPos column = reach.climbColumn(target);
+        BlockPos feet = goblin.blockPosition();
+        if (column == null || feet.getX() != column.getX() || feet.getZ() != column.getZ()
+                || !level.getBlockState(feet).is(GoblinLabour.GOBLIN_SCAFFOLD)) return false;
+        double besideX = center.x - goblin.getX(), besideZ = center.z - goblin.getZ();
+        if (besideX * besideX + besideZ * besideZ > CLIMB_BESIDE_SQ) return false;
+        // still rising through the block: the target may already look in reach, but the climb is not finished
+        boolean rising = !goblin.onGround() && goblin.getDeltaMovement().y > 0.0 && center.y > goblin.getY();
+        if (center.y - goblin.getEyeY() <= 0.5 && !rising) return false;
+        progress = 0.0f;
+        goblin.climber().climb(level);
+        return true;
     }
 
     /**
@@ -430,6 +439,7 @@ public final class JobRunner {
             }
             return;
         }
+        if (finishClimb(level, center)) return;
         if (goblin.getEyePosition().distanceToSqr(center) > Reach.REACH_SQ) {
             progress = 0.0f;
             moveTowards(level, center, now, task.standBounds(bed, config));
@@ -441,8 +451,10 @@ public final class JobRunner {
         progress += PLACE_PROGRESS_PER_TICK;
         targetProgressAt = now;
         if (progress < 1.0f) return;
+        BlockPos placed = target;
         level.setBlock(target, placeState, 3);
-        level.playSound(null, target, placeState.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 0.8f);
+        placeState.getSounds(level).placeSound().ifPresent(sound ->
+                level.playSound(null, placed, sound, SoundSource.BLOCKS, 1.0f, 0.8f));
         task.afterPlace(level, goblin, bed, config, target, placeState);
         target = null;
         placeState = null;
@@ -462,6 +474,7 @@ public final class JobRunner {
         goblin.getLookControl().setLookAt(point);
         goblin.setItemSlot(EquipmentSlot.MAINHAND, use.tool().copy());
         if (use.climbs()) {
+            if (finishClimb(level, point)) return;
             if (goblin.getEyePosition().distanceToSqr(point) > Reach.REACH_SQ) {
                 progress = 0.0f;
                 moveTowards(level, point, now, null); // stand spot or scaffold column, like for a high log

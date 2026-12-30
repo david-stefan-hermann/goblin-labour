@@ -42,13 +42,13 @@ public class MilkChurnMenu extends AbstractContainerMenu {
         this.churn = churn;
         this.data = data;
         this.bodyY = bodyY;
-        addSlot(new Slot(churn, MilkChurnBlockEntity.INPUT, MilkCanLayout.SLOT_X, MilkCanLayout.inputY(bodyY)) {
+        addSlot(new Slot(churn, MilkChurnBlockEntity.INPUT, MilkCanLayout.SLOT_X, MilkCanLayout.inputY(bodyY), Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.BUCKET) || stack.is(Items.MILK_BUCKET);
             }
         });
-        addSlot(new Slot(churn, MilkChurnBlockEntity.OUTPUT, MilkCanLayout.SLOT_X, MilkCanLayout.outputY(bodyY)) {
+        addSlot(new Slot(churn, MilkChurnBlockEntity.OUTPUT, MilkCanLayout.SLOT_X, MilkCanLayout.outputY(bodyY), Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -56,11 +56,11 @@ public class MilkChurnMenu extends AbstractContainerMenu {
         });
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, 9 + row * 9 + col, 8 + col * 18, MilkCanLayout.playerY(bodyY) + row * 18));
+                addSlot(new Slot(playerInventory, 9 + row * 9 + col, 8 + col * 18, MilkCanLayout.playerY(bodyY) + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, MilkCanLayout.hotbarY(bodyY)));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, MilkCanLayout.hotbarY(bodyY), Slot.Section.HOTBAR));
         }
         addDataSlots(data);
     }

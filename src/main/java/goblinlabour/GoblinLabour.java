@@ -60,8 +60,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
@@ -123,13 +123,13 @@ public final class GoblinLabour implements ModInitializer {
     public static final Fluid MILK_FLUID = Registry.register(BuiltInRegistries.FLUID, id("milk"), new goblinlabour.fluid.MilkFluid());
 
     public static final Block GOBLIN_STRAW_BED = registerBlock("goblin_straw_bed", props -> new GoblinBedBlock(
-            props.mapColor(MapColor.COLOR_YELLOW).strength(0.4f).sound(SoundType.GRASS).noOcclusion()));
+            props.mapColor(MapColor.COLOR_YELLOW).strength(0.4f).sound(BlockSoundSets.GRASS).noOcclusion()));
     public static final BlockEntityType<GoblinBedBlockEntity> GOBLIN_BED_BLOCK_ENTITY = Registry.register(
             BuiltInRegistries.BLOCK_ENTITY_TYPE, id("goblin_straw_bed"),
             FabricBlockEntityTypeBuilder.create(GoblinBedBlockEntity::new, GOBLIN_STRAW_BED).build());
 
     public static final GoblinScaffoldBlock GOBLIN_SCAFFOLD = registerBlock("goblin_scaffold", props -> new GoblinScaffoldBlock(
-            props.mapColor(MapColor.COLOR_BROWN).instabreak().sound(SoundType.SCAFFOLDING).noOcclusion().noLootTable().dynamicShape().randomTicks()
+            props.mapColor(MapColor.COLOR_BROWN).instabreak().sound(BlockSoundSets.SCAFFOLDING).noOcclusion().noLootTable().dynamicShape().randomTicks()
                     .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos, box) -> false)));
     public static final Item GOBLIN_SCAFFOLD_ITEM = registerItem("goblin_scaffold",
             props -> new GoblinScaffoldItem(GOBLIN_SCAFFOLD, props.useBlockDescriptionPrefix()));
@@ -145,7 +145,7 @@ public final class GoblinLabour implements ModInitializer {
     public static final Map<DyeColor, Item> GOBLIN_CHEST_ITEMS = registerGoblinChestItems();
     public static final Item GOBLIN_CHEST_ITEM = GOBLIN_CHEST_ITEMS.get(DyeColor.GREEN);
     public static final Block MILK_CHURN = registerBlock("milk_churn", props -> new goblinlabour.block.MilkChurnBlock(
-            props.mapColor(MapColor.METAL).strength(2.0f).sound(SoundType.COPPER).noOcclusion().requiresCorrectToolForDrops()));
+            props.mapColor(MapColor.METAL).strength(2.0f).sound(BlockSoundSets.COPPER).noOcclusion().requiresCorrectToolForDrops()));
     public static final BlockEntityType<goblinlabour.block.MilkChurnBlockEntity> MILK_CHURN_BLOCK_ENTITY = Registry.register(
             BuiltInRegistries.BLOCK_ENTITY_TYPE, id("milk_churn"),
             FabricBlockEntityTypeBuilder.create(goblinlabour.block.MilkChurnBlockEntity::new, MILK_CHURN).build());
@@ -154,7 +154,7 @@ public final class GoblinLabour implements ModInitializer {
                     props.useBlockDescriptionPrefix()));
     /** A tank block under the Milk Can: takes its milk, holds twenty buckets, other mods pipe the milk out. */
     public static final Block MILK_CAN_EXPANSION = registerBlock("milk_can_expansion", props -> new goblinlabour.block.MilkCanExpansionBlock(
-            props.mapColor(MapColor.METAL).strength(2.0f).sound(SoundType.COPPER).requiresCorrectToolForDrops()));
+            props.mapColor(MapColor.METAL).strength(2.0f).sound(BlockSoundSets.COPPER).requiresCorrectToolForDrops()));
     public static final BlockEntityType<goblinlabour.block.MilkCanExpansionBlockEntity> MILK_CAN_EXPANSION_BLOCK_ENTITY = Registry.register(
             BuiltInRegistries.BLOCK_ENTITY_TYPE, id("milk_can_expansion"),
             FabricBlockEntityTypeBuilder.create(goblinlabour.block.MilkCanExpansionBlockEntity::new, MILK_CAN_EXPANSION).build());
@@ -297,7 +297,7 @@ public final class GoblinLabour implements ModInitializer {
         Map<DyeColor, Block> chests = new EnumMap<>(DyeColor.class);
         for (DyeColor color : chestColours()) {
             chests.put(color, registerBlock(GoblinChestBlock.name(color), props -> new GoblinChestBlock(color,
-                    props.mapColor(color.getMapColor()).strength(2.5f).sound(SoundType.COPPER))));
+                    props.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color)).strength(2.5f).sound(BlockSoundSets.COPPER))));
         }
         return chests;
     }

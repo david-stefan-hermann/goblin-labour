@@ -37,11 +37,12 @@ public class GoblinChestScreen extends AbstractContainerScreen<GoblinChestMenu> 
         super.init();
         int overhang = GoblinChestPicture.overhang(runs);
         topPos = Math.max(0, Math.min((height - imageHeight - overhang) / 2 + overhang, height - imageHeight));
+        updateSlotWidgets(); // super.init() put the slots where topPos was before
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         for (int i = 0; i < runs.length; i += 4) {
             graphics.fill(leftPos + runs[i + 1], topPos + runs[i], leftPos + runs[i + 2], topPos + runs[i] + 1, runs[i + 3]);
         }
@@ -53,13 +54,13 @@ public class GoblinChestScreen extends AbstractContainerScreen<GoblinChestMenu> 
 
     /** A click on a horn is a click on the chest, so it does not throw the carried stack out. */
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
-        return super.hasClickedOutside(mouseX, mouseY, left, top)
-                && !GoblinChestPicture.covers(runs, (int) Math.floor(mouseX) - left, (int) Math.floor(mouseY) - top);
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        return super.hasClickedOutside(mouseX, mouseY)
+                && !GoblinChestPicture.covers(runs, (int) Math.floor(mouseX) - leftPos, (int) Math.floor(mouseY) - topPos);
     }
 
     /** No title and no inventory label: the chest speaks for itself. */
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
     }
 }

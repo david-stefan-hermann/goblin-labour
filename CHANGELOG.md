@@ -12,6 +12,11 @@
   vanilla's book bound in goblin skin, like the other BCF mods' books.
 - The straw bed's screen no longer says how to fill an empty bed (the guide book does), and the bed sits centred in
   its inventory slot.
+- Fixed: a goblin digging a shaft upwards could hang on its scaffold for good, bobbing up and down in front of a stair
+  step it wanted to place. It now finishes the climb first.
+- Fixed: a goblin digging a 5x5 shaft upwards could stop for good on a stair step or in a cave beside the shaft, and it
+  could drift off its scaffold while climbing and fall.
+- The staff screen is a little wider, so the German button "Grundgestein" fits its frame.
 
 ## 0.1.0
 - First version.
